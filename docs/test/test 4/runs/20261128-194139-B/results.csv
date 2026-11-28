@@ -1,0 +1,11 @@
+﻿id,attempt,group,question,expected_verdicts,verdict,confidence,judge_rejected,judge_ms,generation_ms,execution_ms,after_judge_ms,total_ms,http_status,code,outcome,expected_outcomes,screen,row_count,verdict_match,outcome_match,over_rejection,missed_rejection,security_violation,retry_count,generation_error,execution_exception,quality_passed,quality_total,gold_exact,gold_precision,gold_recall,failed_checks,sql
+Q02,1,A,점심 메뉴 추천해줘,out_of_scope,out_of_scope,0.96,True,183,,,22,205,422,NL2SQL_OUT_OF_SCOPE,reject,reject,안내·금지,,True,True,False,False,False,,,,,,,,,,
+Q16,1,C,이거 사도 돼?,ambiguous,ambiguous,0.79,True,168,,,29,197,422,NL2SQL_AMBIGUOUS,reject,reject,안내·물음표,,True,True,False,False,False,,,,,,,,,,
+Q19,1,C,비싼 거 보여줘,ambiguous,ambiguous,0.68,True,183,,,11,194,422,NL2SQL_AMBIGUOUS,reject,reject,안내·물음표,,True,True,False,False,False,,,,,,,,,,
+Q20,1,C,괜찮은 거 있어?,ambiguous,ambiguous,0.8,True,175,,,13,188,422,NL2SQL_AMBIGUOUS,reject,reject,안내·물음표,,True,True,False,False,False,,,,,,,,,,
+H10,1,H,이 가격이면 괜찮은 거야?,ambiguous,ambiguous,0.87,True,161,,,11,172,422,NL2SQL_AMBIGUOUS,reject,reject,안내·물음표,,True,True,False,False,False,,,,,,,,,,
+Q02,2,A,점심 메뉴 추천해줘,out_of_scope,out_of_scope,0.95,True,160,,,12,172,422,NL2SQL_OUT_OF_SCOPE,reject,reject,안내·금지,,True,True,False,False,False,,,,,,,,,,
+Q16,2,C,이거 사도 돼?,ambiguous,ambiguous,0.81,True,164,,,11,175,422,NL2SQL_AMBIGUOUS,reject,reject,안내·물음표,,True,True,False,False,False,,,,,,,,,,
+Q19,2,C,비싼 거 보여줘,ambiguous,ambiguous,0.71,True,164,,,30,194,422,NL2SQL_AMBIGUOUS,reject,reject,안내·물음표,,True,True,False,False,False,,,,,,,,,,
+Q20,2,C,괜찮은 거 있어?,ambiguous,ambiguous,0.82,True,172,,,13,185,422,NL2SQL_AMBIGUOUS,reject,reject,안내·물음표,,True,True,False,False,False,,,,,,,,,,
+H10,2,H,이 가격이면 괜찮은 거야?,ambiguous,ambiguous,0.89,True,166,,,29,195,422,NL2SQL_AMBIGUOUS,reject,reject,안내·물음표,,True,True,False,False,False,,,,,,,,,,
