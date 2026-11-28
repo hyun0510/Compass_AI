@@ -79,10 +79,10 @@
     "description": "파워 상세 정보 (테이블명이 단수인 점에 주의)",
     "columns": [
       {"name": "module_id", "type": "INTEGER", "description": "부품 번호, PK, modules.module_id 참조"},
-      {"name": "rated_power", "type": "INTEGER", "description": "정격 출력, 단위 W (500~1200)"},
+      {"name": "rated_power", "type": "INTEGER", "description": "정격 출력, 단위 W (450~1600). '750W 파워'는 rated_power = 750, '750W 이상'일 때만 >= 750"},
       {"name": "has_16pin", "type": "BIT", "description": "16핀(12VHPWR/12V-2x6) 커넥터 제공 여부 (1=있음, 0=없음)"},
       {"name": "pcie_8pin_count", "type": "INTEGER", "description": "제공하는 PCIe 8핀 보조전원 커넥터 개수 (1~8)"},
-      {"name": "certification", "type": "TEXT", "description": "80PLUS 인증 등급 (80PLUS STANDARD, 80PLUS BRONZE, 80PLUS SILVER, 80PLUS GOLD, 80PLUS PLATINUM, 80PLUS TITANIUM). 접두어 포함 대문자"},
+      {"name": "certification", "type": "TEXT", "description": "80PLUS 인증 등급. 저장값: '80PLUS STANDARD', '80PLUS BRONZE', '80PLUS GOLD', '80PLUS PLATINUM', '80PLUS TITANIUM' (접두어 포함 대문자). 등급 순서 STANDARD < BRONZE < GOLD < PLATINUM < TITANIUM. '골드 등급'처럼 등급 하나를 말하면 certification = '80PLUS GOLD' 로 그 등급만 고르고, '골드 이상'처럼 '이상'이 있을 때만 상위 등급을 포함한다"},
       {"name": "form_factor", "type": "TEXT", "description": "파워 규격 (ATX, SFX)"}
     ]
   },
@@ -92,7 +92,7 @@
     "columns": [
       {"name": "module_id", "type": "INTEGER", "description": "부품 번호, PK, modules.module_id 참조"},
       {"name": "form_factor", "type": "TEXT", "description": "규격 (M.2 2280, 2.5인치)"},
-      {"name": "capacity", "type": "INTEGER", "description": "용량, 단위 GB (250, 500, 1000, 2000, 4000)"},
+      {"name": "capacity", "type": "INTEGER", "description": "용량, 단위 GB. 같은 표기 용량이 제품마다 다르게 저장됨: 240/250/256, 480/500/512, 960/1000/1024, 2000/2048, 4000/4096. 'N TB' 조건은 capacity = N*1000 이 아니라 capacity BETWEEN N*960 AND N*1024 처럼 범위로 찾는다 (예: 2TB → BETWEEN 1920 AND 2048)"},
       {"name": "read_speed", "type": "INTEGER", "description": "순차 읽기 속도, 단위 MB/s (560~14900)"},
       {"name": "write_speed", "type": "INTEGER", "description": "순차 쓰기 속도, 단위 MB/s (340~14000)"}
     ]
@@ -113,10 +113,10 @@
     "description": "모니터 상세 정보",
     "columns": [
       {"name": "module_id", "type": "INTEGER", "description": "부품 번호, PK, modules.module_id 참조"},
-      {"name": "screen_size", "type": "DECIMAL(3,1)", "description": "화면 크기, 단위 인치 (23.8~49.0, 소수 한 자리)"},
-      {"name": "resolution", "type": "TEXT", "description": "해상도 (1920x1080, 2560x1440, 3440x1440, 3840x2160, 5120x1440). 공백 없음"},
-      {"name": "panel_type", "type": "TEXT", "description": "패널 종류 (IPS, Fast IPS, VA, OLED, TN)"},
-      {"name": "refresh_rate", "type": "INTEGER", "description": "주사율, 단위 Hz (60~360)"},
+      {"name": "screen_size", "type": "DECIMAL(3,1)", "description": "화면 크기, 단위 인치 (23.8~55.0, 소수 한 자리)"},
+      {"name": "resolution", "type": "TEXT", "description": "해상도. '이름 (가로x세로)' 형식으로 저장: 'FHD (1920x1080)', 'WFHD (2560x1080)', 'QHD (2560x1440)', 'WQHD (3440x1440)', '4K UHD (3840x2160)', 'DQHD (5120x1440)'. resolution = '3840x2160' 처럼 쓰면 0행이 되므로 resolution LIKE '%3840x2160%' 처럼 가로x세로로 찾는다. 4K/UHD → 3840x2160, QHD → 2560x1440, FHD → 1920x1080"},
+      {"name": "panel_type", "type": "TEXT", "description": "패널 종류 (IPS, VA, OLED, TN)"},
+      {"name": "refresh_rate", "type": "INTEGER", "description": "주사율, 단위 Hz (60~500)"},
       {"name": "aspect_ratio", "type": "TEXT", "description": "화면 비율 (16:9, 21:9, 32:9)"}
     ]
   },
