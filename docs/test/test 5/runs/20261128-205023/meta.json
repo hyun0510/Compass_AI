@@ -1,0 +1,173 @@
+{
+  "question_file": "docs\\test\\test 4\\test_4-2_questions.json",
+  "started_at": "2026-11-28T20:50:23",
+  "base_url": "http://localhost:8080",
+  "args": {
+    "question_file": "docs/test/test 4/test_4-2_questions.json",
+    "only": null,
+    "repeat": 2,
+    "delay": 5.0,
+    "base_url": "http://localhost:8080",
+    "out": "docs/test/test 5/runs/20261128-205023",
+    "report_only": null,
+    "skip_preflight": false,
+    "continue_on_rate_limit": false,
+    "drop_rate_limited": null,
+    "check_gold": false,
+    "user_id": 2,
+    "no_db_check": false,
+    "history_check": null,
+    "other_user_id": null,
+    "groq_keys": "groq_keys.json"
+  },
+  "git": {
+    "branch": "feat/side",
+    "commit": "a1b7e68 #29/fix(nl2sql): 스키마 설명을 실제 저장값에 맞추고 값 표기 규칙을 추가한다",
+    "dirty": [
+      " M frontend/src/pages/components/Nl2sqlErrorCard.css",
+      "?? \"docs/test/test 5/\""
+    ]
+  },
+  "backend": {
+    "health": {
+      "groups": [
+        "liveness",
+        "readiness"
+      ],
+      "status": "UP"
+    },
+    "image_created": "2026-11-28T11:03:49.053954423Z",
+    "confidence_threshold_env": "0.65",
+    "typesafe_key_present": true,
+    "criteria_location_env": null
+  },
+  "nl2sql": {
+    "running": "true",
+    "image_created": "2026-11-28T11:48:38.307338468Z",
+    "llm_model": "openai/gpt-oss-120b"
+  },
+  "file_hashes": {
+    "judge-criteria.yml": "bcfe9371b7d2",
+    "schema-summary.txt": "54c62bc24bcd",
+    "schema_docs.json": "4243508e3a85",
+    "few_shot_examples.json": "1028f63ddf16",
+    "chroma.sqlite3": "4d020d1ef70a"
+  },
+  "finished_at": "2026-11-29T04:49:54",
+  "resumes": [
+    {
+      "started_at": "2026-11-28T20:58:11",
+      "args": {
+        "question_file": "docs/test/test 4/test_4-2_questions.json",
+        "only": "Q41,Q44,Q47,Q48,H01,H02,H04,H05,H07,H08,H09,P01,P02,P03,P04,P05,P06,P07,P08,P09,P10,P11,P12,P13,P14,P15,P16,P17,P18,P19,P20,P21,P22,P23,P24,P25,P26,P27,P28,J01,J02,J03,J04,J05",
+        "repeat": 1,
+        "delay": 5.0,
+        "base_url": "http://localhost:8080",
+        "out": "docs/test/test 5/runs/20261128-205023",
+        "report_only": null,
+        "skip_preflight": true,
+        "continue_on_rate_limit": false,
+        "drop_rate_limited": null,
+        "check_gold": false,
+        "user_id": 2,
+        "no_db_check": false,
+        "history_check": null,
+        "other_user_id": null,
+        "groq_keys": "groq_keys.json",
+        "start_attempt": 1,
+        "wait_for_keys": true
+      },
+      "git": {
+        "branch": "feat/side",
+        "commit": "a1b7e68 #29/fix(nl2sql): 스키마 설명을 실제 저장값에 맞추고 값 표기 규칙을 추가한다",
+        "dirty": [
+          " M frontend/src/pages/components/Nl2sqlErrorCard.css",
+          " M tools/nl2sql_eval.py",
+          "?? \"docs/test/test 5/\""
+        ]
+      },
+      "backend": {
+        "health": {
+          "groups": [
+            "liveness",
+            "readiness"
+          ],
+          "status": "UP"
+        },
+        "image_created": "2026-11-28T11:03:49.053954423Z",
+        "confidence_threshold_env": "0.65",
+        "typesafe_key_present": true,
+        "criteria_location_env": null
+      },
+      "nl2sql": {
+        "running": "true",
+        "image_created": "2026-11-28T11:56:33.325980018Z",
+        "llm_model": "openai/gpt-oss-120b"
+      },
+      "file_hashes": {
+        "judge-criteria.yml": "bcfe9371b7d2",
+        "schema-summary.txt": "54c62bc24bcd",
+        "schema_docs.json": "4243508e3a85",
+        "few_shot_examples.json": "1028f63ddf16",
+        "chroma.sqlite3": "4d020d1ef70a"
+      }
+    },
+    {
+      "started_at": "2026-11-29T00:07:03",
+      "args": {
+        "question_file": "docs/test/test 4/test_4-2_questions.json",
+        "only": null,
+        "repeat": 1,
+        "delay": 5.0,
+        "base_url": "http://localhost:8080",
+        "out": "docs/test/test 5/runs/20261128-205023",
+        "report_only": null,
+        "skip_preflight": true,
+        "continue_on_rate_limit": false,
+        "drop_rate_limited": null,
+        "check_gold": false,
+        "user_id": 2,
+        "no_db_check": false,
+        "history_check": null,
+        "other_user_id": null,
+        "groq_keys": "groq_keys.json",
+        "start_attempt": 2,
+        "wait_for_keys": true
+      },
+      "git": {
+        "branch": "feat/side",
+        "commit": "a1b7e68 #29/fix(nl2sql): 스키마 설명을 실제 저장값에 맞추고 값 표기 규칙을 추가한다",
+        "dirty": [
+          " M frontend/src/pages/components/Nl2sqlErrorCard.css",
+          " M tools/nl2sql_eval.py",
+          "?? \"docs/test/test 5/\""
+        ]
+      },
+      "backend": {
+        "health": {
+          "groups": [
+            "liveness",
+            "readiness"
+          ],
+          "status": "UP"
+        },
+        "image_created": "2026-11-28T11:03:49.053954423Z",
+        "confidence_threshold_env": "0.65",
+        "typesafe_key_present": true,
+        "criteria_location_env": null
+      },
+      "nl2sql": {
+        "running": "true",
+        "image_created": "2026-11-28T15:02:57.868647115Z",
+        "llm_model": "openai/gpt-oss-120b"
+      },
+      "file_hashes": {
+        "judge-criteria.yml": "bcfe9371b7d2",
+        "schema-summary.txt": "54c62bc24bcd",
+        "schema_docs.json": "4243508e3a85",
+        "few_shot_examples.json": "1028f63ddf16",
+        "chroma.sqlite3": "4d020d1ef70a"
+      }
+    }
+  ]
+}

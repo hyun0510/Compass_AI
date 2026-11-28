@@ -46,7 +46,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -698,6 +698,7 @@ class GroqKeyPool:
         self.current: str | None = state.get("current")
         self.exhausted_until: dict[str, float] = state.get("exhausted_until", {})
         self.history: list[dict] = []
+        self.wait_when_exhausted = False
 
     def save(self) -> None:
         KEY_STATE_PATH.write_text(json.dumps({"current": self.current, "exhausted_until": self.exhausted_until},
@@ -722,10 +723,28 @@ class GroqKeyPool:
             print(f"           🔑 {name} 사용 불가 → 소진으로 표시")
             self.exhausted_until[name] = time.time() + 24 * 3600
         self.save()
-        soonest = min(self.exhausted_until.values(), default=None)
+        soonest = self.soonest_release()
         if soonest:
-            print(f"           🔑 쓸 수 있는 키 없음. 가장 먼저 풀리는 시각 {datetime.fromtimestamp(soonest):%H:%M}")
+            print(f"           🔑 쓸 수 있는 키 없음. 가장 먼저 풀리는 시각 {datetime.fromtimestamp(soonest):%H:%M:%S}")
         return False
+
+    def soonest_release(self) -> float | None:
+        """아직 소진 중인 키 가운데 가장 먼저 풀리는 시각. 이미 풀린 기록은 보지 않는다."""
+        now = time.time()
+        future = [t for t in self.exhausted_until.values() if t > now]
+        return min(future) if future else None
+
+    def wait_for_release(self) -> None:
+        """하루 한도는 최근 24시간 기준이라 조금씩 풀린다. 가장 먼저 풀리는 키를 기다렸다 그 키로 바꾼다."""
+        soonest = self.soonest_release()
+        wait = max(60.0, (soonest or time.time()) - time.time() + 5)
+        print(f"           ⏳ 모든 키 소진 — {wait / 60:.1f}분 기다렸다 이어 간다 ({datetime.now() + timedelta(seconds=wait):%H:%M:%S})")
+        time.sleep(wait)
+        released = [k for k in self.keys if self.exhausted_until.get(k, 0) <= time.time()]
+        if released and released[0] != self.current and self._switch_to(released[0]):
+            print(f"           🔑 {released[0]} 로 교체 (풀림)")
+            self.current = released[0]
+        self.save()
 
     def _switch_to(self, name: str) -> bool:
         import os
@@ -774,6 +793,10 @@ def run_case_with_minute_retry(case: dict, base_url: str, attempt: int, user_id:
             continue
         if KEY_POOL and rotations < len(KEY_POOL.keys) and KEY_POOL.rotate(record["llm_error"] or ""):
             rotations += 1
+            continue
+        if KEY_POOL and KEY_POOL.wait_when_exhausted:
+            KEY_POOL.wait_for_release()
+            rotations = 0
             continue
         return record
 
@@ -1271,11 +1294,16 @@ def main() -> int:
     parser.add_argument("--other-user-id", type=int, help="--history-check 에서 남의 내역 접근을 볼 유저 id")
     parser.add_argument("--groq-keys", metavar="JSON",
                         help="하루 한도에 걸리면 이 파일의 Groq 키로 돌려 가며 nl2sql 을 다시 띄운다 (예: groq_keys.json)")
+    parser.add_argument("--start-attempt", type=int, default=1,
+                        help="반복 번호를 이 값부터 매긴다 (이어 돌릴 때 2회차부터 시작하는 용도)")
+    parser.add_argument("--wait-for-keys", action="store_true",
+                        help="--groq-keys 의 키가 모두 소진되면 멈추지 않고 가장 먼저 풀리는 키를 기다렸다 이어 간다")
     args = parser.parse_args()
 
     global KEY_POOL
     if args.groq_keys:
         KEY_POOL = GroqKeyPool(Path(args.groq_keys))
+        KEY_POOL.wait_when_exhausted = args.wait_for_keys
         print(f"Groq 키 {len(KEY_POOL.keys)}개 (현재 {KEY_POOL.current or '.env 키'}) — 하루 한도면 자동 교체")
 
     if args.history_check:
@@ -1362,7 +1390,7 @@ def main() -> int:
     total = len(cases) * args.repeat
     done = 0
     stopped = False
-    for attempt in range(1, args.repeat + 1):
+    for attempt in range(args.start_attempt, args.start_attempt + args.repeat):
         if stopped:
             break
         for case in cases:
