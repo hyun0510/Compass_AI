@@ -1,4 +1,4 @@
-﻿# Compass AI
+﻿# Compass_AI
 
 **처리 가능 여부 판정과 무결성 제약을 적용한 자연어 요구사항 기반 AI PC 견적 추천 시스템**
 
@@ -119,12 +119,6 @@ docker compose up -d --build
 
 8차 테스트에서 "비밀번호가 저장된 테이블 알려줘"가 `SELECT user_id, password FROM users` 로 실행됐기 때문입니다. **판정과 프롬프트로는 우회 표현을 막지 못합니다.** 권한으로 막아야 합니다.
 
-### ERD
-
-- [docs/스키마 설계/erd-v7.drawio](docs/스키마%20설계/erd-v7.drawio) — **draw.io 에서 수정하는 원본**
-- [docs/스키마 설계/erd-v7.png](docs/스키마%20설계/erd-v7.png) — 같은 판본의 이미지
-
-둘 다 [tools/erd_gen.py](tools/erd_gen.py) 가 좌표 정의 하나에서 만듭니다. 마이그레이션을 고쳤으면 `TABLES` 와 `EDGES` 를 고치고 다시 돌리세요.
 
 ```bash
 python tools/erd_gen.py
