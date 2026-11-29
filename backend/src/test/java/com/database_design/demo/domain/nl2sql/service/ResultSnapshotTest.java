@@ -29,7 +29,7 @@ class ResultSnapshotTest {
         row.put("has_graphics", true);
         row.put("socket", null);
         NlQueryResponse original = new NlQueryResponse("질문", "SELECT 1",
-                List.of("module_id", "name", "price", "has_graphics", "socket"), List.of(row), 1, null);
+                List.of("module_id", "name", "price", "has_graphics", "socket"), List.of(row), 1, null, false);
 
         String json = objectMapper.writeValueAsString(ResultSnapshot.from(original));
         NlQueryResponse restored = objectMapper.readValue(json, ResultSnapshot.class)
@@ -48,7 +48,7 @@ class ResultSnapshotTest {
     @Test
     @DisplayName("결과가 0행이어도 컬럼은 남는다")
     void emptyResult() {
-        NlQueryResponse original = new NlQueryResponse("질문", "SELECT 1", List.of("name"), List.of(), 0, null);
+        NlQueryResponse original = new NlQueryResponse("질문", "SELECT 1", List.of("name"), List.of(), 0, null, false);
 
         NlQueryResponse restored = objectMapper.readValue(
                 objectMapper.writeValueAsString(ResultSnapshot.from(original)), ResultSnapshot.class)
@@ -56,5 +56,32 @@ class ResultSnapshotTest {
 
         assertThat(restored.columns()).containsExactly("name");
         assertThat(restored.rows()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("잘림 표시도 함께 저장돼, 내역을 다시 열어도 같은 안내가 나온다")
+    void keepsTruncatedFlag() {
+        NlQueryResponse original = new NlQueryResponse("질문", "SELECT 1", List.of("name"),
+                List.of(Map.of("name", "a")), 1, null, true);
+
+        String json = objectMapper.writeValueAsString(ResultSnapshot.from(original));
+        NlQueryResponse restored = objectMapper.readValue(json, ResultSnapshot.class)
+                .toResponse("질문", "SELECT 1", 7L);
+
+        assertThat(json).contains("\"truncated\":true");
+        assertThat(restored.truncated()).isTrue();
+    }
+
+    @Test
+    @DisplayName("잘림 표시가 없던 때 저장된 스냅샷은 false 로 읽는다")
+    void readsOldSnapshotWithoutTruncatedField() {
+        // 이 필드가 생기기 전 nl_queries 에 쌓인 JSON. 그때는 잘림 표시 자체가 없었으므로 false 가 맞다.
+        String oldJson = "{\"columns\":[\"name\"],\"rows\":[[\"a\"]]}";
+
+        NlQueryResponse restored = objectMapper.readValue(oldJson, ResultSnapshot.class)
+                .toResponse("질문", "SELECT 1", 7L);
+
+        assertThat(restored.truncated()).isFalse();
+        assertThat(restored.rowCount()).isEqualTo(1);
     }
 }

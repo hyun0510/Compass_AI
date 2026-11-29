@@ -521,6 +521,13 @@ function ResultTable({ result }) {
         ) : null}
       </div>
 
+      {/* 서버가 행 수 상한에서 잘랐을 때만 온다. 행 수만으로는 잘렸는지 알 수 없어 서버가 알려 준다. */}
+      {result.truncated ? (
+        <p className="recommendation-page__result-truncated" role="status">
+          결과가 많아 상위 {result.rowCount}개만 보여 드려요. 조건을 더 좁히면 원하는 부품을 찾기 쉬워요.
+        </p>
+      ) : null}
+
       {groups.map((group) =>
         group.category ? (
           <CardSection
