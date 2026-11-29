@@ -48,7 +48,7 @@ class Nl2SqlServiceTest {
     private final NlQueryRecorder recorder = mock(NlQueryRecorder.class);
 
     private final Nl2SqlService service = new Nl2SqlService(
-            judgeClient, nl2SqlClient, properties(), recorder, mock(DataSource.class),
+            judgeClient, nl2SqlClient, properties(), recorder, 100, mock(DataSource.class),
             mock(PlatformTransactionManager.class));
 
     private static TypeSafeProperties properties() {
