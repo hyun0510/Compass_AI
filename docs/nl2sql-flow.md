@@ -7,9 +7,9 @@ nl2sql 서비스가 자연어 질의를 받아 SQL을 돌려주기까지의 과�
 ```mermaid
 flowchart TD
     Q["질의 수신<br/>POST /query"] -- "programs 있음" --> P["1. 권장 사양 검색<br/>program_spec_retriever"]
-    Q -- "programs 없음" --> S["3. RAG: 스키마 검색<br/>schema_retriever"]
-    P --> U["2. 용도 판단<br/>usage_classifier"]
-    U --> S
+    Q -- "programs 없음" --> U["2. 용도 판단<br/>usage_classifier"]
+    P --> U
+    U --> S["3. RAG: 스키마 검색<br/>schema_retriever"]
     S --> E["4. RAG: 예시 검색<br/>example_retriever"]
     E --> G["5. SQL 생성<br/>query_generator"]
     G --> V["6. 검증<br/>validator"]
@@ -20,7 +20,7 @@ flowchart TD
 | 단계 | 하는 일 | 사용하는 것 | 결과 (State) |
 |---|---|---|---|
 | 1. 권장 사양 검색 (선택) | 입력받은 프로그램의 권장 사양 검색 | 벡터 DB | `program_specs` |
-| 2. 용도 판단 (선택) | 입력받은 프로그램으로 PC 용도 판단 | LLM | `usage` |
+| 2. 용도 판단 (선택) | 질의에 명시된 용도나 입력받은 프로그램으로 PC 용도 판단 | LLM | `usage` |
 | 3. 스키마 검색 | 질의와 관련된 테이블 스키마 6개 검색 | 벡터 DB | `schema_info` |
 | 4. 예시 검색 | 비슷한 질문-SQL 예시 3개 검색 | 벡터 DB | `query_example` |
 | 5. SQL 생성 | 1~4의 결과와 질의로 SQL 작성 | LLM | `query`, `retry_count` |
@@ -62,9 +62,11 @@ flowchart TD
 
 [nl2sql/src/nodes/usage_classifier.py](../nl2sql/src/nodes/usage_classifier.py)
 
-`programs`가 입력된 경우에만 실행한다. 프로그램과 권장 사양을 LLM에 넘겨 [budget.py](../nl2sql/tools/budget.py)의 `BUDGET_RATIOS` 후보(게임, 영상 편집, 3D·CAD, 개발, 사무) 중 하나를 골라 `usage`에 저장한다.
+`programs` 입력 여부와 관계없이 실행한다. 질의, 프로그램, 권장 사양을 LLM에 넘겨 [budget.py](../nl2sql/tools/budget.py)의 `BUDGET_RATIOS` 후보(게임, 영상 편집, 3D·CAD, 개발, 사무) 중 하나를 골라 `usage`에 저장한다.
 
-- 프로그램이 여러 개면 가장 높은 사양이 필요한 프로그램을 기준으로 고른다.
+- 질의에 용도가 명시돼 있으면(예: "게임용 견적", "영상 편집할 PC") 그 용도를 고른다. 질의의 용도가 프로그램보다 우선한다.
+- 질의에 용도가 없으면 프로그램으로 고른다. 프로그램이 여러 개면 가장 높은 사양이 필요한 프로그램을 기준으로 고른다.
+- 질의에 용도도 없고 `programs`도 없으면 추측하지 않고 `usage`를 비워 둔다.
 - `budget_max`가 없으면 부품별 상한을 계산할 수 없으므로 LLM을 호출하지 않고 `usage`를 비워 둔다.
 - 후보에 없는 값이 나오면 `usage`를 비워 둔다.
 
@@ -212,7 +214,7 @@ LLM([chatmodel.py](../nl2sql/src/chatmodel.py), Groq `openai/gpt-oss-120b`, temp
 
 ## 알아둘 점
 
-- **LLM 호출 횟수**: 질의 하나당 SQL 생성 1~3번이고, 문법 검사를 통과한 생성마다 의도 검증 1번이 붙어 최대 6번이다. `programs`와 `budget_max`가 모두 있으면 용도 판단 1번이 더해진다.
+- **LLM 호출 횟수**: 질의 하나당 SQL 생성 1~3번이고, 문법 검사를 통과한 생성마다 의도 검증 1번이 붙어 최대 6번이다. `budget_max`가 있으면 용도 판단 1번이 더해진다.
 - **MySQL 필요**: 검증에서 `EXPLAIN`을 실행하므로 MySQL이 꺼져 있으면 모든 질의가 SQL을 3번 생성한 뒤 실패한다.
 - **실행 위치**: `./vectordb`, `data/*.json`을 상대 경로로 열기 때문에 로컬에서는 `nl2sql/` 폴더에서 실행해야 한다. Docker에서는 작업 폴더가 `/app`이라 따로 신경 쓰지 않아도 된다.
 - **필수 테이블 필터**: `modules`, `categories`는 문서 안의 `"table": "modules"` 문자열로 찾는다. 스키마 문서를 적재하는 `json.dumps` 형식을 바꾸면 필터가 동작하지 않을 수 있다.
