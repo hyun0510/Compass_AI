@@ -37,6 +37,14 @@ build/
 # Maven
 target/
 
+### vector DB
+# nl2sql/vectordb/ 의 chroma 데이터는 원격에서 함께 트래킹한다.
+# 예전 마운트 경로(docker-compose 에서 ./nl2sql/vectordb 로 수정됨)가 남긴 잔재
+/vectordb/
+
+### IDE
+.vscode/
+
 ### Windows
 # Windows thumbnail cache files
 Thumbs.db
@@ -78,3 +86,7 @@ env.bak/
 venv.bak/
 
 test_data.sql
+
+# Groq API 키 목록 (테스트 자동화용, 절대 커밋하지 않는다)
+groq_keys.json
+.groq_key_state.json

@@ -41,6 +41,11 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-app}
       # 백엔드 → 자연어 처리 서비스 호출 주소 (연결 시 사용)
       NL2SQL_BASE_URL: http://nl2sql:8000
+      # 질문의 처리 가능 여부 판정용 (ADR 0004). 비어 있으면 판정을 건너뛴다.
+      TYPESAFE_API_KEY: ${TYPESAFE_API_KEY:-}
+      # 1 보다 크게 주면 거절하지 않고 판정만 로그에 남긴다. 1차 테스트에서
+      # 판정 정확도와 SQL 품질을 한 번에 보려면 이 값을 1.1 로 둔다.
+      TYPESAFE_CONFIDENCE_THRESHOLD: ${TYPESAFE_CONFIDENCE_THRESHOLD:-0.7}
       TZ: Asia/Seoul
     ports:
       - "${BACKEND_PORT:-8080}:8080"
@@ -60,11 +65,15 @@ services:
       DB_USER: ${MYSQL_USER:-app}
       DB_PASSWORD: ${MYSQL_PASSWORD:-app}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+      LANGSMITH_ENDPOINT: ${LANGSMITH_ENDPOINT:-https://api.smith.langchain.com}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-default}
       TZ: Asia/Seoul
     expose:
       - "8000"
     volumes:
-      - ./vectordb:/app/vectordb
+      - ./nl2sql/vectordb:/app/vectordb
       - hf-cache:/root/.cache/huggingface
 
   frontend:

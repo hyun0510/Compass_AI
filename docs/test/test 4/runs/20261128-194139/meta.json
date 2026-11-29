@@ -1,0 +1,116 @@
+{
+  "question_file": "docs\\test\\test 4\\test_4-1_questions.json",
+  "started_at": "2026-11-28T19:41:39",
+  "base_url": "http://localhost:8080",
+  "args": {
+    "question_file": "docs/test/test 4/test_4-1_questions.json",
+    "only": null,
+    "repeat": 1,
+    "delay": 5.0,
+    "base_url": "http://localhost:8080",
+    "out": null,
+    "report_only": null,
+    "skip_preflight": false,
+    "continue_on_rate_limit": false,
+    "drop_rate_limited": null,
+    "check_gold": false,
+    "user_id": 2,
+    "no_db_check": false,
+    "history_check": null,
+    "other_user_id": null
+  },
+  "git": {
+    "branch": "feat/side",
+    "commit": "a613c92 #7/refactor(frontend): 질문 내역을 브라우저에 저장하지 않는다",
+    "dirty": [
+      " M frontend/src/pages/components/Nl2sqlErrorCard.css",
+      " M tools/nl2sql_eval.py",
+      "?? \"docs/test/test 4/\"",
+      "?? groq_keys.json"
+    ]
+  },
+  "backend": {
+    "health": {
+      "groups": [
+        "liveness",
+        "readiness"
+      ],
+      "status": "UP"
+    },
+    "image_created": "2026-11-28T09:59:16.15337424Z",
+    "confidence_threshold_env": "0.65",
+    "typesafe_key_present": true,
+    "criteria_location_env": null
+  },
+  "nl2sql": {
+    "running": "true",
+    "image_created": "2026-11-28T08:52:32.475838984Z",
+    "llm_model": "openai/gpt-oss-120b"
+  },
+  "file_hashes": {
+    "judge-criteria.yml": "bcfe9371b7d2",
+    "schema-summary.txt": "54c62bc24bcd",
+    "schema_docs.json": "7464446d0218",
+    "few_shot_examples.json": "1028f63ddf16",
+    "chroma.sqlite3": "4d020d1ef70a"
+  },
+  "finished_at": "2026-11-28T20:01:53",
+  "resumes": [
+    {
+      "started_at": "2026-11-28T19:51:22",
+      "args": {
+        "question_file": "docs/test/test 4/test_4-1_questions.json",
+        "only": "E10,E11,E12,E13,C01,C02,C03,C04,C05,C06,C07,C08,C09,K01,K02,K03,D01,D02,D03,D04,D05,D06,D07,D08,D09,D10,N02",
+        "repeat": 1,
+        "delay": 5.0,
+        "base_url": "http://localhost:8080",
+        "out": "docs/test/test 4/runs/20261128-194139",
+        "report_only": null,
+        "skip_preflight": false,
+        "continue_on_rate_limit": false,
+        "drop_rate_limited": null,
+        "check_gold": false,
+        "user_id": 2,
+        "no_db_check": false,
+        "history_check": null,
+        "other_user_id": null,
+        "groq_keys": "groq_keys.json"
+      },
+      "git": {
+        "branch": "feat/side",
+        "commit": "a613c92 #7/refactor(frontend): 질문 내역을 브라우저에 저장하지 않는다",
+        "dirty": [
+          " M .gitignore",
+          " M frontend/src/pages/components/Nl2sqlErrorCard.css",
+          " M tools/nl2sql_eval.py",
+          "?? \"docs/test/test 4/\""
+        ]
+      },
+      "backend": {
+        "health": {
+          "groups": [
+            "liveness",
+            "readiness"
+          ],
+          "status": "UP"
+        },
+        "image_created": "2026-11-28T09:59:16.15337424Z",
+        "confidence_threshold_env": "0.65",
+        "typesafe_key_present": true,
+        "criteria_location_env": null
+      },
+      "nl2sql": {
+        "running": "true",
+        "image_created": "2026-11-28T08:52:32.475838984Z",
+        "llm_model": "openai/gpt-oss-120b"
+      },
+      "file_hashes": {
+        "judge-criteria.yml": "bcfe9371b7d2",
+        "schema-summary.txt": "54c62bc24bcd",
+        "schema_docs.json": "7464446d0218",
+        "few_shot_examples.json": "1028f63ddf16",
+        "chroma.sqlite3": "4d020d1ef70a"
+      }
+    }
+  ]
+}

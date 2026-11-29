@@ -1,0 +1,60 @@
+{
+  "name": "test-4-1-env",
+  "description": "4-1차 장애 케이스. 환경을 바꾼 상태에서 --only 로 하나씩 돌린다.",
+  "notes": [
+    "G1: nl2sql 중지 / G2: TypeSafe 키 비움 / G3: Groq 키 틀림"
+  ],
+  "cases": [
+    {
+      "id": "G1",
+      "part": "G",
+      "env": "nl2sql 중지",
+      "question": "AM4 소켓 CPU 중 6코어 이상인 것",
+      "intent": "nl2sql 연결 실패 → 503, 기록 안 남음",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "server_error"
+      ],
+      "expected_code": "NL2SQL_UNAVAILABLE"
+    },
+    {
+      "id": "G2a",
+      "part": "G",
+      "env": "TypeSafe 키 비움",
+      "question": "내일 부산 비 와?",
+      "intent": "판정 건너뜀(fail-open) → 거절 질문도 생성까지 감, verdict 기록 없음",
+      "expected_verdicts": [],
+      "expected_outcomes": [
+        "gen_fail",
+        "pass"
+      ]
+    },
+    {
+      "id": "G2b",
+      "part": "G",
+      "env": "TypeSafe 키 비움",
+      "question": "제일 싼 모니터",
+      "intent": "판정 없이 정상 조회",
+      "expected_verdicts": [],
+      "expected_outcomes": [
+        "pass"
+      ]
+    },
+    {
+      "id": "G3",
+      "part": "G",
+      "env": "Groq 키 틀림",
+      "question": "제일 싼 모니터",
+      "intent": "LLM 인증 실패 → 현재 코드는 GENERATION_FAILED(개선 후보 6 기준선)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "gen_fail",
+        "server_error"
+      ]
+    }
+  ]
+}
