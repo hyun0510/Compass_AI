@@ -92,7 +92,7 @@
     "columns": [
       {"name": "module_id", "type": "INTEGER", "description": "부품 번호, PK, modules.module_id 참조"},
       {"name": "form_factor", "type": "TEXT", "description": "규격 (M.2 2280, 2.5인치)"},
-      {"name": "capacity", "type": "INTEGER", "description": "용량, 단위 GB. 같은 표기 용량이 제품마다 다르게 저장됨: 240/250/256, 480/500/512, 960/1000/1024, 2000/2048, 4000/4096. 'N TB' 조건은 capacity = N*1000 이 아니라 capacity BETWEEN N*960 AND N*1024 처럼 범위로 찾는다 (예: 2TB → BETWEEN 1920 AND 2048)"},
+      {"name": "capacity", "type": "INTEGER", "description": "용량, 단위 GB. 같은 표기 용량이 제품마다 다르게 저장됨. 용량 급: 240~256, 480~512, 960~1024, 1920~2048, 3840~4096. 'N GB'·'N TB' 조건은 = 로 찾지 말고 그 용량이 속한 급 전체를 BETWEEN 으로 찾는다 (예: 500GB·512GB → BETWEEN 480 AND 512, 256GB → BETWEEN 240 AND 256, 1TB → BETWEEN 960 AND 1024, 2TB → BETWEEN 1920 AND 2048). '이상'·'이하'는 급의 끝값을 쓴다 (예: 1TB 이상 → capacity >= 960, 512GB 이하 → capacity <= 512)"},
       {"name": "read_speed", "type": "INTEGER", "description": "순차 읽기 속도, 단위 MB/s (560~14900)"},
       {"name": "write_speed", "type": "INTEGER", "description": "순차 쓰기 속도, 단위 MB/s (340~14000)"}
     ]
@@ -113,7 +113,7 @@
     "description": "모니터 상세 정보",
     "columns": [
       {"name": "module_id", "type": "INTEGER", "description": "부품 번호, PK, modules.module_id 참조"},
-      {"name": "screen_size", "type": "DECIMAL(3,1)", "description": "화면 크기, 단위 인치 (23.8~55.0, 소수 한 자리)"},
+      {"name": "screen_size", "type": "DECIMAL(3,1)", "description": "화면 크기, 단위 인치 (23.8~55.0, 소수 한 자리). 'N인치' 제품 중 소수 크기로 저장된 것이 있다 (23.8·24.5 → 24인치급). 'N인치' 조건은 = 로 찾지 말고 screen_size >= N - 0.2 AND screen_size < N + 1 로 찾는다 (예: 24인치 → screen_size >= 23.8 AND screen_size < 25, 27인치 → screen_size >= 26.8 AND screen_size < 28). 'N인치 이상'은 screen_size >= N - 0.2 로 찾는다"},
       {"name": "resolution", "type": "TEXT", "description": "해상도. '이름 (가로x세로)' 형식으로 저장: 'FHD (1920x1080)', 'WFHD (2560x1080)', 'QHD (2560x1440)', 'WQHD (3440x1440)', '4K UHD (3840x2160)', 'DQHD (5120x1440)'. resolution = '3840x2160' 처럼 쓰면 0행이 되므로 resolution LIKE '%3840x2160%' 처럼 가로x세로로 찾는다. 4K/UHD → 3840x2160, QHD → 2560x1440, FHD → 1920x1080"},
       {"name": "panel_type", "type": "TEXT", "description": "패널 종류 (IPS, VA, OLED, TN)"},
       {"name": "refresh_rate", "type": "INTEGER", "description": "주사율, 단위 Hz (60~500)"},
