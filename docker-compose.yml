@@ -65,6 +65,10 @@ services:
       DB_USER: ${MYSQL_USER:-app}
       DB_PASSWORD: ${MYSQL_PASSWORD:-app}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      # 있으면 같은 모델(gpt-oss-120b)을 Groq 대신 Cerebras 에서 쓴다 (nl2sql/src/chatmodel.py)
+      CEREBRAS_API_KEY: ${CEREBRAS_API_KEY:-}
+      # 평가용 Prompting 방식: schema(보강, 기본) | simple(테이블·컬럼명만) — nl2sql/src/prompt_mode.py
+      NL2SQL_PROMPT_MODE: ${NL2SQL_PROMPT_MODE:-schema}
       LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
       LANGSMITH_ENDPOINT: ${LANGSMITH_ENDPOINT:-https://api.smith.langchain.com}
       LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}

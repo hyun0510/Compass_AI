@@ -3,6 +3,7 @@ uvicorn[standard]
 langgraph
 langchain-core
 langchain-groq
+langchain-openai
 chromadb
 sentence-transformers
 pymysql

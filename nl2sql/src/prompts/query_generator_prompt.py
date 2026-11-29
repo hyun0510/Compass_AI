@@ -68,6 +68,25 @@ PART_BUDGET_PROMPT = """사용자의 PC 전체 예산:
 6. 질문 원문에 가격 조건이 있으면 질문 원문을 따르세요.
 """
 
+# Simple Prompting (평가 비교용, NL2SQL_PROMPT_MODE=simple).
+# 테이블명·컬럼명·타입만 준다. 컬럼 의미, 저장값 예시, 관계 설명, 업무 규칙, few-shot 예시는 넣지 않는다.
+# 출력 형식과 쓰기 금지만 위 SYSTEM_PROMPT 와 같게 둔다.
+SIMPLE_SYSTEM_PROMPT = """당신은 숙력된 SQL 엔지니어 입니다. 주어진 스키마로 사용자 질문에 답하는 MySQL SQL 쿼리문을 작성하세요.
+
+다음과 규칙을 따라 작성하세요.
+1. INSERT/UPDATE/DELETE/DROP 등은 절대 사용하지 마세요.
+2. 스키마에 없는 테이블/컬럼명을 지어내지 마세요.
+3. 출력은 반드시 {{"sql": "생성한 SQL 쿼리", "error": "생성하지 못한 이유, 생성했으면 빈 문자열"}} 형태의 json으로 출력하세요. 키 이름은 sql, error 그대로 사용하세요.
+4. sql을 생성하지 못했을 때는 그 이유를 error에 기록하세요.
+"""
+
+SIMPLE_HUMAN_PROMPT = """DB 스키마 (테이블명: 컬럼명 타입, ...):
+{schema_info}
+
+질문:
+{question}
+"""
+
 RETRY_PROMPT = """이전에 생성한 쿼리에 문제가 발생하였습니다. 오류를 참고해서 수정하세요
 
 이전쿼리:{previous_query}

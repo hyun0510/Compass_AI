@@ -1,8 +1,9 @@
 {
   "name": "test-7-holdout",
-  "description": "7차 새 질문(홀드아웃) 세트. 1~6차 실패를 보지 않고 같은 유형·다른 표현으로 만든 정답 SQL 40개 + 견적 8개. 이 세트의 결과를 보고 개선하지 않는다.",
+  "description": "7차 새 질문(홀드아웃) 세트. 1~6차 실패를 보지 않고 같은 유형·다른 표현으로 만든 정답 SQL 40개 + 견적 8개에, 평가 요구사항(난이도별 구성)에 맞춰 실행 전에 Level 1 3개·Level 2 11개를 더했다(정답 SQL 54개 + 견적 8개). 이 세트의 결과를 보고 개선하지 않는다.",
   "notes": [
-    "정답률은 정답 SQL 40개 × 2회. 견적은 8개 × 2회.",
+    "레벨(docs/test/평가-요구사항.md): 해당하는 것 중 가장 높은 레벨. 3 = 질문 표현을 저장값·업무 규칙으로 해석해야 함(해상도 별칭, 등급 이상, 용량 범위, 칩셋 표기, 호환, 견적·예산). 2 = JOIN·GROUP BY·서브쿼리가 필요함(가격·브랜드는 modules 조인). 1 = 한 테이블의 값으로 바로 답함.",
+    "7차는 같은 질문을 Simple / Schema·업무 규칙 보강 두 Prompting 방식으로 각 1회 실행해 비교한다.",
     "이 파일의 실패를 근거로 프롬프트를 바꾸면 다시 '외운' 것이 되므로, 개선은 고정 세트(4-2) 기준으로만 한다."
   ],
   "cases": [
@@ -26,7 +27,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 3
     },
     {
       "id": "N02",
@@ -48,7 +50,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 3
     },
     {
       "id": "N03",
@@ -70,7 +73,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 3
     },
     {
       "id": "N04",
@@ -92,7 +96,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 2
     },
     {
       "id": "N05",
@@ -114,7 +119,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N06",
@@ -136,7 +142,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 3
     },
     {
       "id": "N07",
@@ -158,7 +165,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 3
     },
     {
       "id": "N08",
@@ -181,7 +189,8 @@
         ],
         "match": "subset"
       },
-      "note": "정답 104행 > 100행 제한이라 부분집합 비교"
+      "note": "정답 104행 > 100행 제한이라 부분집합 비교",
+      "level": 1
     },
     {
       "id": "N09",
@@ -203,7 +212,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 3
     },
     {
       "id": "N10",
@@ -225,7 +235,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 3
     },
     {
       "id": "N11",
@@ -247,7 +258,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 3
     },
     {
       "id": "N12",
@@ -269,7 +281,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 3
     },
     {
       "id": "N13",
@@ -291,7 +304,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 3
     },
     {
       "id": "N14",
@@ -313,7 +327,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 3
     },
     {
       "id": "N15",
@@ -335,7 +350,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N16",
@@ -357,7 +373,8 @@
           "module_id"
         ],
         "match": "subset"
-      }
+      },
+      "level": 2
     },
     {
       "id": "N17",
@@ -379,7 +396,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N18",
@@ -401,7 +419,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N19",
@@ -423,7 +442,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N20",
@@ -445,7 +465,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N21",
@@ -467,7 +488,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N22",
@@ -489,7 +511,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N23",
@@ -511,7 +534,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N24",
@@ -533,7 +557,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 2
     },
     {
       "id": "N25",
@@ -555,7 +580,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N26",
@@ -577,7 +603,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N27",
@@ -599,7 +626,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 3
     },
     {
       "id": "N28",
@@ -621,7 +649,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 2
     },
     {
       "id": "N29",
@@ -643,7 +672,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N30",
@@ -665,7 +695,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N31",
@@ -687,7 +718,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N32",
@@ -709,7 +741,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N33",
@@ -731,7 +764,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 1
     },
     {
       "id": "N34",
@@ -753,7 +787,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 2
     },
     {
       "id": "N35",
@@ -776,7 +811,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 3
     },
     {
       "id": "N36",
@@ -799,7 +835,8 @@
           "module_id"
         ],
         "match": "subset"
-      }
+      },
+      "level": 3
     },
     {
       "id": "N37",
@@ -821,7 +858,8 @@
           "brand"
         ],
         "match": "set"
-      }
+      },
+      "level": 2
     },
     {
       "id": "N38",
@@ -843,7 +881,8 @@
           "socket"
         ],
         "match": "set"
-      }
+      },
+      "level": 2
     },
     {
       "id": "N39",
@@ -865,7 +904,8 @@
           "module_id"
         ],
         "match": "subset"
-      }
+      },
+      "level": 2
     },
     {
       "id": "N40",
@@ -887,7 +927,8 @@
           "module_id"
         ],
         "match": "set"
-      }
+      },
+      "level": 2
     },
     {
       "id": "B01",
@@ -913,7 +954,8 @@
           "POWER",
           "GPU"
         ]
-      }
+      },
+      "level": 3
     },
     {
       "id": "B02",
@@ -938,7 +980,8 @@
           "SSD",
           "POWER"
         ]
-      }
+      },
+      "level": 3
     },
     {
       "id": "B03",
@@ -965,7 +1008,8 @@
           "POWER",
           "GPU"
         ]
-      }
+      },
+      "level": 3
     },
     {
       "id": "B04",
@@ -993,7 +1037,8 @@
           "POWER",
           "GPU"
         ]
-      }
+      },
+      "level": 3
     },
     {
       "id": "B05",
@@ -1022,7 +1067,8 @@
           "POWER",
           "GPU"
         ]
-      }
+      },
+      "level": 3
     },
     {
       "id": "B06",
@@ -1048,7 +1094,8 @@
           "POWER",
           "GPU"
         ]
-      }
+      },
+      "level": 3
     },
     {
       "id": "B07",
@@ -1074,7 +1121,8 @@
           "POWER",
           "GPU"
         ]
-      }
+      },
+      "level": 3
     },
     {
       "id": "B08",
@@ -1100,6 +1148,329 @@
           "POWER",
           "GPU"
         ]
+      },
+      "level": 3
+    },
+    {
+      "id": "L01",
+      "part": "L",
+      "level": 1,
+      "question": "DDR5 램 중 클럭 6000 이상",
+      "intent": "Level 1 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM rams WHERE memory_spec = 'DDR5' AND clock >= 6000",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "L02",
+      "part": "L",
+      "level": 1,
+      "question": "메모리 슬롯이 2개인 메인보드",
+      "intent": "Level 1 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM main_boards WHERE memory_slots = 2",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "L03",
+      "part": "L",
+      "level": 1,
+      "question": "8코어 16스레드 CPU",
+      "intent": "Level 1 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM cpus WHERE cores = 8 AND threads = 16",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M01",
+      "part": "M",
+      "level": 2,
+      "question": "제조사별 SSD 개수",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT DISTINCT m.brand FROM modules m JOIN ssds s ON s.module_id = m.module_id",
+        "keys": [
+          "brand"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M02",
+      "part": "M",
+      "level": 2,
+      "question": "칩셋별 메인보드 평균 가격",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT DISTINCT b.chipset FROM modules m JOIN main_boards b ON b.module_id = m.module_id",
+        "keys": [
+          "chipset"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M03",
+      "part": "M",
+      "level": 2,
+      "question": "평균 가격보다 비싼 CPU",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE m.price > (SELECT AVG(m2.price) FROM modules m2 JOIN cpus c2 ON c2.module_id = m2.module_id)",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M04",
+      "part": "M",
+      "level": 2,
+      "question": "가장 싼 램",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN rams r ON r.module_id = m.module_id WHERE m.price = (SELECT MIN(m2.price) FROM modules m2 JOIN rams r2 ON r2.module_id = m2.module_id)",
+        "keys": [
+          "module_id"
+        ],
+        "match": "subset"
+      }
+    },
+    {
+      "id": "M05",
+      "part": "M",
+      "level": 2,
+      "question": "30만원 이하 CPU 중 코어가 가장 많은 것",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE m.price <= 300000 AND c.cores = (SELECT MAX(c2.cores) FROM cpus c2 JOIN modules m2 ON m2.module_id = c2.module_id WHERE m2.price <= 300000)",
+        "keys": [
+          "module_id"
+        ],
+        "match": "subset"
+      }
+    },
+    {
+      "id": "M06",
+      "part": "M",
+      "level": 2,
+      "question": "MSI 그래픽카드 중 VRAM 16GB 이상",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN graphic_cards g ON g.module_id = m.module_id WHERE m.brand = 'MSI' AND g.memory_capacity >= 16",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M07",
+      "part": "M",
+      "level": 2,
+      "question": "메모리 규격별 램 개수",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT DISTINCT memory_spec FROM rams",
+        "keys": [
+          "memory_spec"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M08",
+      "part": "M",
+      "level": 2,
+      "question": "50만원 이상이면서 144Hz 이상인 모니터",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN monitors mo ON mo.module_id = m.module_id WHERE m.price >= 500000 AND mo.refresh_rate >= 144",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M09",
+      "part": "M",
+      "level": 2,
+      "question": "제조사별로 가장 비싼 파워",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN power p ON p.module_id = m.module_id WHERE m.price = (SELECT MAX(m2.price) FROM modules m2 JOIN power p2 ON p2.module_id = m2.module_id WHERE m2.brand = m.brand)",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M10",
+      "part": "M",
+      "level": 2,
+      "question": "카테고리별 부품 수",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT DISTINCT c.category_name FROM categories c JOIN modules m ON m.category_id = c.category_id",
+        "keys": [
+          "category_name"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M11",
+      "part": "M",
+      "level": 2,
+      "question": "그래픽카드 평균 가격보다 싼 것 중 VRAM 12GB 이상",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN graphic_cards g ON g.module_id = m.module_id WHERE g.memory_capacity >= 12 AND m.price < (SELECT AVG(m2.price) FROM modules m2 JOIN graphic_cards g2 ON g2.module_id = m2.module_id)",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
       }
     }
   ]
