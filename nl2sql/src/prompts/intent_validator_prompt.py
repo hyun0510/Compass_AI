@@ -16,10 +16,11 @@ PC 견적이면 [A] 는 보지 말고 [B] 만 보세요. 특히 [A] 의 "질문�
 4. 예산이 주어졌으면 WHERE m.price <= 상한 처럼 가격 조건이 들어갔는지
 
 [B] PC 견적일 때 — 아래 결함만 불일치로 판정하세요
-먼저 마지막 SELECT 를 보세요. 결과가 "부품 하나 = 한 행" 이고 행마다 category_name 이 있어야 합니다.
+먼저 마지막 SELECT 를 보세요. 결과가 "부품 하나 = 한 행" 이고 행마다 부품 종류를 알 수 있어야 합니다.
+부품 종류는 category_name 이나 category_id 중 하나만 있으면 됩니다 (m.* 또는 SELECT * 로 modules 행을 내면 category_id 가 들어 있다).
 1. 부품당 1행이 아니다: 여러 부품을 한 행에 가로로 붙였거나(예: FROM cpu_sel CROSS JOIN board_sel CROSS JOIN ram_sel ...
    로 한 행에 cpu_id, board_id, ram_id 컬럼을 나란히 냄), 마지막에 LIMIT 1 등으로 한 행만 내거나,
-   부품 종류(category_name)를 알 수 없다. 이 모양이 보이면 다른 항목이 다 맞아도 match 는 false 입니다
+   부품 종류를 알 수 없다(category_name 도 category_id 도 없다). 이 모양이 보이면 다른 항목이 다 맞아도 match 는 false 입니다
    (아래 "확실하지 않으면 true" 보다 우선). 부품별 CTE 를 UNION ALL 로 모아 modules·categories 와 조인하면 정상입니다
 2. 부품 칸이 빠졌다: CPU, MAINBOARD, RAM, SSD, POWER, GPU 중 하나라도 없다
    (사무용·내장그래픽·"그래픽카드 없이" 요청이면 GPU 는 빠져도 된다)
