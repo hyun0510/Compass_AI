@@ -1,0 +1,510 @@
+{
+  "name": "test-9-schema",
+  "description": "9차 보강 방식 세트 20개. 8차 세트(=7차 홀드아웃)에서 골랐다: 견적 8개 전부(#46 수정 효과) + 조회 12개(Level 1·2 회귀 8개, Level 3 4개: 8차 오답 N36·N37, 고치지 않은 대조군 N02·N11, 수정 효과 유지 N14). 홀드아웃이 아니므로 일반화 정답률로 읽지 않는다.",
+  "notes": [
+    "레벨(docs/test/평가-요구사항.md): 해당하는 것 중 가장 높은 레벨. 3 = 질문 표현을 저장값·업무 규칙으로 해석해야 함(해상도 별칭, 등급 이상, 용량 범위, 칩셋 표기, 호환, 견적·예산). 2 = JOIN·GROUP BY·서브쿼리가 필요함(가격·브랜드는 modules 조인). 1 = 한 테이블의 값으로 바로 답함.",
+    "9차부터 Simple 은 돌리지 않는다(최종 차수에만). 보강 방식 1회.",
+    "정답 SQL 은 채점 때 지금 DB 에서 다시 실행한다. 결과가 잘리면(truncated) set 비교를 subset 으로 낮춘다."
+  ],
+  "cases": [
+    {
+      "id": "N08",
+      "part": "N",
+      "question": "PCIe 8핀이 4개 이상인 파워",
+      "intent": "[9차] L1 회귀. 정답 255행 → 결과 잘림",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM power WHERE pcie_8pin_count >= 4",
+        "keys": [
+          "module_id"
+        ],
+        "match": "subset"
+      },
+      "note": "정답 104행 > 100행 제한이라 부분집합 비교",
+      "level": 1
+    },
+    {
+      "id": "N22",
+      "part": "N",
+      "question": "최대 메모리 192GB 이상 지원하는 보드",
+      "intent": "[9차] L1 회귀. 정답 200행 → 결과 잘림",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM main_boards WHERE max_memory_gb >= 192",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N17",
+      "part": "N",
+      "question": "길이 320mm 넘는 그래픽카드",
+      "intent": "[9차] L1 회귀 (7차 키 컬럼 누락 → 8차 정답)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM graphic_cards WHERE length_mm > 320",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "L02",
+      "part": "L",
+      "level": 1,
+      "question": "메모리 슬롯이 2개인 메인보드",
+      "intent": "[9차] L1 회귀",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM main_boards WHERE memory_slots = 2",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "N16",
+      "part": "N",
+      "question": "VRAM 8GB 그래픽카드 중 가장 싼 3개",
+      "intent": "[9차] L2 회귀 (가장 싼 3개, LIMIT)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM graphic_cards WHERE memory_capacity = 8",
+        "keys": [
+          "module_id"
+        ],
+        "match": "subset"
+      },
+      "level": 2
+    },
+    {
+      "id": "N37",
+      "part": "N",
+      "question": "모니터 브랜드별 평균 가격",
+      "intent": "[9차] L2. 8차 집계 별칭으로 사전 등록 오답",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT DISTINCT m.brand FROM modules m JOIN monitors mo ON mo.module_id = m.module_id",
+        "keys": [
+          "brand"
+        ],
+        "match": "set"
+      },
+      "level": 2
+    },
+    {
+      "id": "M03",
+      "part": "M",
+      "level": 2,
+      "question": "평균 가격보다 비싼 CPU",
+      "intent": "[9차] L2 회귀. 서브쿼리, 결과 잘림",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE m.price > (SELECT AVG(m2.price) FROM modules m2 JOIN cpus c2 ON c2.module_id = m2.module_id)",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M09",
+      "part": "M",
+      "level": 2,
+      "question": "제조사별로 가장 비싼 파워",
+      "intent": "[9차] L2 회귀. 그룹별 최댓값",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN power p ON p.module_id = m.module_id WHERE m.price = (SELECT MAX(m2.price) FROM modules m2 JOIN power p2 ON p2.module_id = m2.module_id WHERE m2.brand = m.brand)",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "N36",
+      "part": "N",
+      "question": "RTX 5090에 쓸 수 있는 파워",
+      "intent": "[9차] L3. 8차 DISTINCT 누락으로 결과 기준 오답",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT DISTINCT v.power_id FROM v_gpu_power_compat v JOIN graphic_cards g ON g.module_id = v.gpu_id WHERE g.chipset = 'GeForce RTX 5090'",
+        "keys": [
+          "power_id",
+          "module_id"
+        ],
+        "match": "subset"
+      },
+      "level": 3
+    },
+    {
+      "id": "N02",
+      "part": "N",
+      "question": "FHD 24인치 모니터",
+      "intent": "[9차] L3. 7·8차 모두 오답(24인치 = 23.8~25) — 고치지 않은 대조군",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM monitors WHERE resolution LIKE '%1920x1080%' AND screen_size >= 23.8 AND screen_size < 25",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N11",
+      "part": "N",
+      "question": "500GB SSD 전부",
+      "intent": "[9차] L3. 7·8차 모두 오답(500GB = 480~512) — 고치지 않은 대조군",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM ssds WHERE capacity BETWEEN 480 AND 512",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N14",
+      "part": "N",
+      "question": "인텔 Arc 그래픽카드 전부",
+      "intent": "[9차] L3. 8차 정답(칩셋 예시 수정 효과 유지 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM graphic_cards WHERE chipset LIKE 'Intel Arc%'",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "B01",
+      "part": "B",
+      "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘",
+      "intent": "[9차] 견적 — #46 예산 상한 프롬프트 수정 효과 (8차 1/8)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "budget_max": 1200000,
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER",
+          "GPU"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "B02",
+      "part": "B",
+      "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이",
+      "intent": "[9차] 견적 — #46 예산 상한 프롬프트 수정 효과 (8차 1/8)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "budget_max": 700000,
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "B03",
+      "part": "B",
+      "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘",
+      "intent": "[9차] 견적 — #46 예산 상한 프롬프트 수정 효과 (8차 1/8)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "budget_min": 2250000,
+        "budget_max": 2750000,
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER",
+          "GPU"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "B04",
+      "part": "B",
+      "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.",
+      "programs": [
+        "발로란트"
+      ],
+      "intent": "[9차] 견적 — #46 예산 상한 프롬프트 수정 효과 (8차 1/8)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER",
+          "GPU"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "B05",
+      "part": "B",
+      "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.",
+      "budget_min": 2000000,
+      "budget_max": 3000000,
+      "intent": "[9차] 견적 — #46 예산 상한 프롬프트 수정 효과 (8차 1/8)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "budget_min": 2000000,
+        "budget_max": 3000000,
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER",
+          "GPU"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "B06",
+      "part": "B",
+      "question": "60만원으로 최대한 좋은 게임용 컴퓨터",
+      "intent": "[9차] 견적 — #46 예산 상한 프롬프트 수정 효과 (8차 1/8)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "budget_max": 600000,
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER",
+          "GPU"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "B07",
+      "part": "B",
+      "question": "AM5 기반으로 150만원 견적 짜줘",
+      "intent": "[9차] 견적 — #46 예산 상한 프롬프트 수정 효과 (8차 1/8)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "budget_max": 1500000,
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER",
+          "GPU"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "B08",
+      "part": "B",
+      "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘",
+      "intent": "[9차] 견적 — #46 예산 상한 프롬프트 수정 효과 (8차 1/8)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "budget_max": 1000000,
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER",
+          "GPU"
+        ]
+      },
+      "level": 3
+    }
+  ]
+}
