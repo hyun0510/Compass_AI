@@ -1,9 +1,7 @@
-﻿# data-base-design
-
-공주대학교 **데이터베이스 설계** 과목 프로젝트입니다.
+﻿# Compass AI
 
 컴퓨터 부품 사이트를 컨셉으로 잡았지만 **실제 구매로 이어지는 로직은 구현하지 않습니다.**
-대신 두 가지에 집중합니다.
+대신 두 가지에 집중했습니다.
 
 1. **부품 호환성을 DB가 직접 보장한다.** 조립이 불가능한 조합은 제약조건으로 막고, 조립은 되지만 성능이 떨어지는 조합은 경고로 알립니다.
 2. **자연어로 부품을 찾고 견적을 받는다.** "30만원 이하 CPU 알려줘", "200만원으로 배그 돌릴 컴퓨터 맞춰줘" 같은 질문을 SQL 로 바꿔 실행합니다.
@@ -36,7 +34,7 @@ Docker Desktop 이 필요합니다. 설치부터는 [CONTRIBUTING.md](CONTRIBUTI
 
 ### 1. 환경 변수
 
-루트에 `.env` 를 만듭니다. **이 파일은 커밋하지 않습니다.**
+루트에 `.env` 를 만듭니다. **실제 형식은 example.env를 참고해주세요.**
 
 ```dotenv
 GROQ_API_KEY=...        # SQL 생성 LLM (필수)
@@ -104,19 +102,6 @@ docker compose up -d --build
 
 견적을 저장하기 전에 화면에서 호환 부품만 보여 주려면 제약조건만으로는 부족합니다(저장을 시도해야 위반을 알 수 있으니까요). 그래서 **호환되는 부품 쌍만 돌려주는 판별 뷰**를 함께 둡니다 — `v_cpu_board_compat`, `v_ram_board_compat`, `v_cpu_ram_compat`, `v_gpu_power_compat`. 자연어 질의가 만드는 SQL 도 이 뷰를 씁니다.
 
-### ERD
-
-- [docs/스키마 설계/erd-v7.drawio](docs/스키마%20설계/erd-v7.drawio) — **draw.io 에서 수정하는 원본**
-- [docs/스키마 설계/erd-v7.png](docs/스키마%20설계/erd-v7.png) — 같은 판본의 이미지
-
-둘 다 [tools/erd_gen.py](tools/erd_gen.py) 가 좌표 정의 하나에서 만듭니다. 마이그레이션을 고쳤으면 `TABLES` 와 `EDGES` 를 고치고 다시 돌리세요.
-
-```bash
-python tools/erd_gen.py
-```
-
----
-
 ## 주요 API
 
 | 메서드 | 경로 | |
@@ -178,13 +163,3 @@ docs/        ADR, 스키마 설계, 실험 결과, 트러블슈팅
 | [docs/test/](docs/test/) | 실험 질문 세트와 차수별 결과 |
 | [docs/troubleshooting/](docs/troubleshooting/) | 겪은 문제와 조치 |
 | [docs/issues/guide.md](docs/issues/guide.md) | 이슈·커밋·PR 규칙 |
-
-### 커밋과 PR
-
-커밋 메시지는 `#<이슈번호>/<타입>(<범위>): <내용>` 형식입니다.
-
-```
-#29/fix(nl2sql): 견적 조합 요청을 거절하지 않는다
-```
-
-PR 은 `main` 이 아니라 **`dev` 를 대상으로** 보냅니다.
