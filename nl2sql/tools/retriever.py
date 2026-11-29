@@ -1,4 +1,5 @@
-import json 
+import hashlib
+import json
 import chromadb
 from chromadb.utils import embedding_functions
 
@@ -25,44 +26,56 @@ program_collection = chroma_client.get_or_create_collection(
 
 
 
+def _schema_entries(data):
+    return [(f"schema_{i}", json.dumps(schema, ensure_ascii=False), None) for i, schema in enumerate(data)]
+
+
+def _fewshot_entries(data):
+    return [(f"fewshot_{i}", fs["question"], {"query": fs["sql"]}) for i, fs in enumerate(data)]
+
+
+def _program_entries(data):
+    # 프로그램 이름, 별칭을 각각 문서로 임베딩
+    return [(f"program_{i}_{j}", name, {"specs": json.dumps(program["specs"])})
+            for i, program in enumerate(data)
+            for j, name in enumerate([program["name"]] + program["aliases"])]
+
+
+# (컬렉션, 원본 파일, 원본 → [(id, 문서, 메타데이터)])
+SOURCES = [
+    (schema_collection, "data/schema_docs.json", _schema_entries),
+    (fewshot_collection, "data/few_shot_examples.json", _fewshot_entries),
+    (program_collection, "data/program_specs.json", _program_entries),
+]
+
+
 def init_vector_db_if_need():
-    """vectordata 생성 함수, 프로그램 실행 처음에만 실행한다."""
+    """원본 JSON 이 바뀐 컬렉션만 다시 임베딩한다. 서버가 뜰 때마다 실행한다.
 
-    schema_count = schema_collection.count()
-    fewshot_count = fewshot_collection.count()
-    program_count = program_collection.count()
+    컬렉션 메타데이터에 원본 파일의 sha256 을 남겨 두고, 다르면(또는 비어 있으면) 다시 넣는다.
+    저장소의 vectordb 가 오래됐거나 원본 JSON 만 고쳐도 다음 기동에서 맞춰진다.
+    """
+    for collection, path, to_entries in SOURCES:
+        with open(path, "rb") as f:
+            raw = f.read()
+        digest = hashlib.sha256(raw).hexdigest()
+        if collection.count() > 0 and (collection.metadata or {}).get("source_sha256") == digest:
+            continue
 
-    if schema_count == 0 or fewshot_count == 0 or program_count == 0:
-        print("vector db 생성")
-
-        #스키마 데이터 임베딩
-        with open("data/schema_docs.json", "r", encoding="utf-8") as f:
-            schemas = json.load(f)
-            for i , schema in enumerate(schemas):
-                schema_collection.upsert(
-                    documents=[json.dumps(schema, ensure_ascii=False)],
-                    ids=[f"schema_{i}"]
-                )
-
-        with open("data/few_shot_examples.json", "r", encoding="utf-8") as f:
-            few_shots = json.load(f)
-            for i , fs in enumerate(few_shots):
-                fewshot_collection.upsert(
-                    documents=[fs["question"]],
-                    metadatas=[{"query": fs["sql"]}],
-                    ids=[f"fewshot_{i}"]
-                )
-
-        #프로그램 이름, 별칭을 각각 문서로 임베딩
-        with open("data/program_specs.json", "r", encoding="utf-8") as f:
-            programs = json.load(f)
-            for i , program in enumerate(programs):
-                names = [program["name"]] + program["aliases"]
-                program_collection.upsert(
-                    documents=names,
-                    metadatas=[{"specs": json.dumps(program["specs"])}] * len(names),
-                    ids=[f"program_{i}_{j}" for j in range(len(names))]
-                )
+        print(f"vector db 갱신: {collection.name} ({path} 변경)", flush=True)
+        entries = to_entries(json.loads(raw.decode("utf-8")))
+        ids = [entry_id for entry_id, _, _ in entries]
+        keep = set(ids)
+        stale = [i for i in collection.get(include=[])["ids"] if i not in keep]
+        if stale:
+            collection.delete(ids=stale)
+        metadatas = [meta for _, _, meta in entries]
+        collection.upsert(
+            ids=ids,
+            documents=[doc for _, doc, _ in entries],
+            metadatas=metadatas if any(m is not None for m in metadatas) else None,
+        )
+        collection.modify(metadata={"source_sha256": digest})
 
 
 REQUIRED_TABLES = ["modules", "categories"]
