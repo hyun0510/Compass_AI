@@ -7,6 +7,14 @@ spring:
     enabled: true
     locations: classpath:db/migration
     baseline-on-migrate: true
+    # V8 이 nl2sql 조회 전용 계정을 만든다. CREATE USER·GRANT 가 필요해 Flyway 만 관리자 계정으로 돌린다.
+    # 비워 두면 spring.datasource 계정으로 돌고, 앱 계정은 CREATE USER 권한이 없어 V8 이 실패한다.
+    user: ${FLYWAY_USER:${spring.datasource.username:}}
+    password: ${FLYWAY_PASSWORD:${spring.datasource.password:}}
+    # 대괄호가 없으면 Spring 이 map 키의 '_' 를 지워 nl2sqldbuser 가 된다.
+    placeholders:
+      "[nl2sql_db_user]": ${NL2SQL_DB_USER:nl2sql_ro}
+      "[nl2sql_db_password]": ${NL2SQL_DB_PASSWORD:nl2sql_ro}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -25,6 +33,12 @@ nl2sql:
   # LLM 이 조건 없이 부품 테이블을 곱하는 SQL 을 만들 때가 있어 두는 안전장치다.
   # 올리면 그런 쿼리의 응답 크기와 질문 내역 스냅샷이 같이 커진다.
   max-rows: ${NL2SQL_MAX_ROWS:100}
+  # 생성된 SQL 을 실행할 조회 전용 계정 (V8 마이그레이션이 만든다). 부품·호환 뷰만 SELECT 할 수 있다.
+  # 프롬프트·판정으로는 users 같은 민감 테이블 조회를 막지 못해 DB 권한으로 막는다.
+  # username 을 비우면 앱 계정으로 실행한다(개발 편의용, 사용자 데이터까지 조회됨).
+  datasource:
+    username: ${NL2SQL_DB_USER:nl2sql_ro}
+    password: ${NL2SQL_DB_PASSWORD:nl2sql_ro}
 
 # 질문의 처리 가능 여부 판정 (ADR 0004). api-key 가 비어 있으면 판정을 건너뛴다.
 typesafe:
