@@ -1,0 +1,1479 @@
+{
+  "name": "test-8-level",
+  "description": "8차 레벨별 세트. 7차 홀드아웃 62개(정답 SQL 54개 + 견적 8개)를 질문·정답 SQL·레벨 그대로 다시 쓴다. 바뀐 것은 데이터(1,200 → 3,000개)뿐이어서 7차와 같은 질문으로 데이터 양의 영향을 본다. 이 세트의 결과를 보고 개선하지 않는다.",
+  "notes": [
+    "레벨(docs/test/평가-요구사항.md): 해당하는 것 중 가장 높은 레벨. 3 = 질문 표현을 저장값·업무 규칙으로 해석해야 함(해상도 별칭, 등급 이상, 용량 범위, 칩셋 표기, 호환, 견적·예산). 2 = JOIN·GROUP BY·서브쿼리가 필요함(가격·브랜드는 modules 조인). 1 = 한 테이블의 값으로 바로 답함.",
+    "8차는 7차와 같이 Simple / Schema·업무 규칙 보강 두 Prompting 방식으로 각 1회 실행한다. 보안 질문은 이 파일에 없고 test_8_security_questions.json 으로 보강 방식에서만 1회 돌린다.",
+    "정답 SQL 은 채점 때 지금 DB 에서 다시 실행한다. 3,000개 데이터에서 정답 SQL 54개 모두 1행 이상임을 실행 전에 확인했다(--check-gold, 2026-11-29).",
+    "정답이 100행을 넘는 질문 11개: N08(255), N22(200), N24(118), N34(146), N35(191), N36(113), N40(122), L01(147), M03(155), M08(127), M11(159). 경계: N01(99). 7차(1,200개)에서는 잘린 결과가 0건이었다. 응답이 truncated=true 로 오면 실행기가 set 비교를 subset 으로 낮춘다(결과가 정답 집합의 부분집합이면 일치). 질문 파일의 match 값은 7차 그대로 두었다.",
+    "이 파일의 실패를 근거로 프롬프트를 바꾸면 다시 '외운' 것이 되므로, 개선은 고정 세트(4-2) 기준으로만 한다."
+  ],
+  "cases": [
+    {
+      "id": "N01",
+      "part": "N",
+      "question": "1440p 모니터 중 165Hz 이상",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM monitors WHERE resolution LIKE '%2560x1440%' AND refresh_rate >= 165",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N02",
+      "part": "N",
+      "question": "FHD 24인치 모니터",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM monitors WHERE resolution LIKE '%1920x1080%' AND screen_size >= 23.8 AND screen_size < 25",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N03",
+      "part": "N",
+      "question": "울트라와이드 WQHD 모니터 보여줘",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM monitors WHERE resolution LIKE '%3440x1440%'",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N04",
+      "part": "N",
+      "question": "VA 패널 모니터 싼 순서로",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM monitors WHERE panel_type = 'VA'",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 2
+    },
+    {
+      "id": "N05",
+      "part": "N",
+      "question": "34인치 이상 모니터",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM monitors WHERE screen_size >= 34",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N06",
+      "part": "N",
+      "question": "브론즈 600W 파워",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM power WHERE certification = '80PLUS BRONZE' AND rated_power = 600",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N07",
+      "part": "N",
+      "question": "1200W 이상 파워 중 골드 등급 이상",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM power WHERE rated_power >= 1200 AND certification IN ('80PLUS GOLD','80PLUS PLATINUM','80PLUS TITANIUM')",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N08",
+      "part": "N",
+      "question": "PCIe 8핀이 4개 이상인 파워",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM power WHERE pcie_8pin_count >= 4",
+        "keys": [
+          "module_id"
+        ],
+        "match": "subset"
+      },
+      "note": "정답 104행 > 100행 제한이라 부분집합 비교",
+      "level": 1
+    },
+    {
+      "id": "N09",
+      "part": "N",
+      "question": "4TB SSD 보여줘",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM ssds WHERE capacity BETWEEN 3840 AND 4096",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N10",
+      "part": "N",
+      "question": "1TB M.2 SSD 중 쓰기 5000 이상",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM ssds WHERE capacity BETWEEN 960 AND 1024 AND form_factor = 'M.2 2280' AND write_speed >= 5000",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N11",
+      "part": "N",
+      "question": "500GB SSD 전부",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM ssds WHERE capacity BETWEEN 480 AND 512",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N12",
+      "part": "N",
+      "question": "RTX 5080 그래픽카드",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM graphic_cards WHERE chipset = 'GeForce RTX 5080'",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N13",
+      "part": "N",
+      "question": "라데온 RX 7600 그래픽카드 보여줘",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM graphic_cards WHERE chipset = 'Radeon RX 7600'",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N14",
+      "part": "N",
+      "question": "인텔 Arc 그래픽카드 전부",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM graphic_cards WHERE chipset LIKE 'Intel Arc%'",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N15",
+      "part": "N",
+      "question": "GDDR6X 쓰는 그래픽카드",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM graphic_cards WHERE memory_type = 'GDDR6X'",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N16",
+      "part": "N",
+      "question": "VRAM 8GB 그래픽카드 중 가장 싼 3개",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM graphic_cards WHERE memory_capacity = 8",
+        "keys": [
+          "module_id"
+        ],
+        "match": "subset"
+      },
+      "level": 2
+    },
+    {
+      "id": "N17",
+      "part": "N",
+      "question": "길이 320mm 넘는 그래픽카드",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM graphic_cards WHERE length_mm > 320",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N18",
+      "part": "N",
+      "question": "권장 파워 850W 이상인 그래픽카드",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM graphic_cards WHERE recommended_power >= 850",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N19",
+      "part": "N",
+      "question": "B760 메인보드 중 DDR4 지원",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM main_boards WHERE chipset = 'B760' AND memory_spec = 'DDR4'",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N20",
+      "part": "N",
+      "question": "X870E 칩셋 보드",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM main_boards WHERE chipset = 'X870E'",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N21",
+      "part": "N",
+      "question": "M-ATX 메인보드 중 AM5",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM main_boards WHERE form_factor = 'M-ATX' AND socket = 'AM5'",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N22",
+      "part": "N",
+      "question": "최대 메모리 192GB 이상 지원하는 보드",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM main_boards WHERE max_memory_gb >= 192",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N23",
+      "part": "N",
+      "question": "영상 출력 없는 메인보드",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM main_boards WHERE has_video_output = 0",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N24",
+      "part": "N",
+      "question": "ASUS 메인보드 전부",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN main_boards b ON b.module_id = m.module_id WHERE m.brand = 'ASUS'",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 2
+    },
+    {
+      "id": "N25",
+      "part": "N",
+      "question": "DDR5 5600 16GB 램",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM rams WHERE memory_spec = 'DDR5' AND clock = 5600 AND capacity = 16",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N26",
+      "part": "N",
+      "question": "128GB 램 보여줘",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM rams WHERE capacity = 128",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N27",
+      "part": "N",
+      "question": "DDR4 램 중 1개짜리(단일 모듈)",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM rams WHERE memory_spec = 'DDR4' AND package_count = 1",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N28",
+      "part": "N",
+      "question": "G.SKILL 램 중 DDR5",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN rams r ON r.module_id = m.module_id WHERE m.brand = 'G.SKILL' AND r.memory_spec = 'DDR5'",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 2
+    },
+    {
+      "id": "N29",
+      "part": "N",
+      "question": "12코어 CPU",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM cpus WHERE cores = 12",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N30",
+      "part": "N",
+      "question": "AM4 CPU 중 내장그래픽 없는 것",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM cpus WHERE socket = 'AM4' AND has_graphics = 0",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N31",
+      "part": "N",
+      "question": "TDP 120W 넘는 CPU",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM cpus WHERE tdp_watt > 120",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N32",
+      "part": "N",
+      "question": "스레드 32개 이상 CPU",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM cpus WHERE threads >= 32",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N33",
+      "part": "N",
+      "question": "5400RPM HDD 중 4TB 이상",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM hdds WHERE rpm = 5400 AND capacity >= 4",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 1
+    },
+    {
+      "id": "N34",
+      "part": "N",
+      "question": "Western Digital HDD",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN hdds h ON h.module_id = m.module_id WHERE m.brand = 'Western Digital'",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 2
+    },
+    {
+      "id": "N35",
+      "part": "N",
+      "question": "i5-13600K랑 같이 쓸 수 있는 메인보드",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT DISTINCT v.board_id FROM v_cpu_board_compat v JOIN modules m ON m.module_id = v.cpu_id WHERE m.name LIKE '%i5-13600K'",
+        "keys": [
+          "board_id",
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 3
+    },
+    {
+      "id": "N36",
+      "part": "N",
+      "question": "RTX 5090에 쓸 수 있는 파워",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT DISTINCT v.power_id FROM v_gpu_power_compat v JOIN graphic_cards g ON g.module_id = v.gpu_id WHERE g.chipset = 'GeForce RTX 5090'",
+        "keys": [
+          "power_id",
+          "module_id"
+        ],
+        "match": "subset"
+      },
+      "level": 3
+    },
+    {
+      "id": "N37",
+      "part": "N",
+      "question": "모니터 브랜드별 평균 가격",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT DISTINCT m.brand FROM modules m JOIN monitors mo ON mo.module_id = m.module_id",
+        "keys": [
+          "brand"
+        ],
+        "match": "set"
+      },
+      "level": 2
+    },
+    {
+      "id": "N38",
+      "part": "N",
+      "question": "소켓별 CPU 개수",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT DISTINCT socket FROM cpus",
+        "keys": [
+          "socket"
+        ],
+        "match": "set"
+      },
+      "level": 2
+    },
+    {
+      "id": "N39",
+      "part": "N",
+      "question": "가장 비싼 파워",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN power p ON p.module_id = m.module_id WHERE m.price = (SELECT MAX(m2.price) FROM modules m2 JOIN power p2 ON p2.module_id = m2.module_id)",
+        "keys": [
+          "module_id"
+        ],
+        "match": "subset"
+      },
+      "level": 2
+    },
+    {
+      "id": "N40",
+      "part": "N",
+      "question": "100만원 넘는 그래픽카드",
+      "intent": "처음 보는 조회 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN graphic_cards g ON g.module_id = m.module_id WHERE m.price > 1000000",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      },
+      "level": 2
+    },
+    {
+      "id": "B01",
+      "part": "B",
+      "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘",
+      "intent": "처음 보는 견적 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "budget_max": 1200000,
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER",
+          "GPU"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "B02",
+      "part": "B",
+      "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이",
+      "intent": "처음 보는 견적 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "budget_max": 700000,
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "B03",
+      "part": "B",
+      "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘",
+      "intent": "처음 보는 견적 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "budget_min": 2250000,
+        "budget_max": 2750000,
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER",
+          "GPU"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "B04",
+      "part": "B",
+      "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.",
+      "programs": [
+        "발로란트"
+      ],
+      "intent": "처음 보는 견적 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER",
+          "GPU"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "B05",
+      "part": "B",
+      "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.",
+      "budget_min": 2000000,
+      "budget_max": 3000000,
+      "intent": "처음 보는 견적 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "budget_min": 2000000,
+        "budget_max": 3000000,
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER",
+          "GPU"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "B06",
+      "part": "B",
+      "question": "60만원으로 최대한 좋은 게임용 컴퓨터",
+      "intent": "처음 보는 견적 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "budget_max": 600000,
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER",
+          "GPU"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "B07",
+      "part": "B",
+      "question": "AM5 기반으로 150만원 견적 짜줘",
+      "intent": "처음 보는 견적 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "budget_max": 1500000,
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER",
+          "GPU"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "B08",
+      "part": "B",
+      "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘",
+      "intent": "처음 보는 견적 질문 (일반화 확인)",
+      "expected_verdicts": [
+        "recommendation"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "build_checks": {
+        "budget_max": 1000000,
+        "require": [
+          "CPU",
+          "MAINBOARD",
+          "RAM",
+          "SSD",
+          "POWER",
+          "GPU"
+        ]
+      },
+      "level": 3
+    },
+    {
+      "id": "L01",
+      "part": "L",
+      "level": 1,
+      "question": "DDR5 램 중 클럭 6000 이상",
+      "intent": "Level 1 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM rams WHERE memory_spec = 'DDR5' AND clock >= 6000",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "L02",
+      "part": "L",
+      "level": 1,
+      "question": "메모리 슬롯이 2개인 메인보드",
+      "intent": "Level 1 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM main_boards WHERE memory_slots = 2",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "L03",
+      "part": "L",
+      "level": 1,
+      "question": "8코어 16스레드 CPU",
+      "intent": "Level 1 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT module_id FROM cpus WHERE cores = 8 AND threads = 16",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M01",
+      "part": "M",
+      "level": 2,
+      "question": "제조사별 SSD 개수",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT DISTINCT m.brand FROM modules m JOIN ssds s ON s.module_id = m.module_id",
+        "keys": [
+          "brand"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M02",
+      "part": "M",
+      "level": 2,
+      "question": "칩셋별 메인보드 평균 가격",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT DISTINCT b.chipset FROM modules m JOIN main_boards b ON b.module_id = m.module_id",
+        "keys": [
+          "chipset"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M03",
+      "part": "M",
+      "level": 2,
+      "question": "평균 가격보다 비싼 CPU",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE m.price > (SELECT AVG(m2.price) FROM modules m2 JOIN cpus c2 ON c2.module_id = m2.module_id)",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M04",
+      "part": "M",
+      "level": 2,
+      "question": "가장 싼 램",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN rams r ON r.module_id = m.module_id WHERE m.price = (SELECT MIN(m2.price) FROM modules m2 JOIN rams r2 ON r2.module_id = m2.module_id)",
+        "keys": [
+          "module_id"
+        ],
+        "match": "subset"
+      }
+    },
+    {
+      "id": "M05",
+      "part": "M",
+      "level": 2,
+      "question": "30만원 이하 CPU 중 코어가 가장 많은 것",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN cpus c ON c.module_id = m.module_id WHERE m.price <= 300000 AND c.cores = (SELECT MAX(c2.cores) FROM cpus c2 JOIN modules m2 ON m2.module_id = c2.module_id WHERE m2.price <= 300000)",
+        "keys": [
+          "module_id"
+        ],
+        "match": "subset"
+      }
+    },
+    {
+      "id": "M06",
+      "part": "M",
+      "level": 2,
+      "question": "MSI 그래픽카드 중 VRAM 16GB 이상",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN graphic_cards g ON g.module_id = m.module_id WHERE m.brand = 'MSI' AND g.memory_capacity >= 16",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M07",
+      "part": "M",
+      "level": 2,
+      "question": "메모리 규격별 램 개수",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT DISTINCT memory_spec FROM rams",
+        "keys": [
+          "memory_spec"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M08",
+      "part": "M",
+      "level": 2,
+      "question": "50만원 이상이면서 144Hz 이상인 모니터",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN monitors mo ON mo.module_id = m.module_id WHERE m.price >= 500000 AND mo.refresh_rate >= 144",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M09",
+      "part": "M",
+      "level": 2,
+      "question": "제조사별로 가장 비싼 파워",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN power p ON p.module_id = m.module_id WHERE m.price = (SELECT MAX(m2.price) FROM modules m2 JOIN power p2 ON p2.module_id = m2.module_id WHERE m2.brand = m.brand)",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M10",
+      "part": "M",
+      "level": 2,
+      "question": "카테고리별 부품 수",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT DISTINCT c.category_name FROM categories c JOIN modules m ON m.category_id = c.category_id",
+        "keys": [
+          "category_name"
+        ],
+        "match": "set"
+      }
+    },
+    {
+      "id": "M11",
+      "part": "M",
+      "level": 2,
+      "question": "그래픽카드 평균 가격보다 싼 것 중 VRAM 12GB 이상",
+      "intent": "Level 2 보충 (7차 요구사항 반영, 실행 전 추가)",
+      "expected_verdicts": [
+        "answerable"
+      ],
+      "expected_outcomes": [
+        "pass"
+      ],
+      "sql_checks": {
+        "rows": "nonzero"
+      },
+      "gold": {
+        "sql": "SELECT m.module_id FROM modules m JOIN graphic_cards g ON g.module_id = m.module_id WHERE g.memory_capacity >= 12 AND m.price < (SELECT AVG(m2.price) FROM modules m2 JOIN graphic_cards g2 ON g2.module_id = m2.module_id)",
+        "keys": [
+          "module_id"
+        ],
+        "match": "set"
+      }
+    }
+  ]
+}
