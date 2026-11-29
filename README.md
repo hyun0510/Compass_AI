@@ -42,7 +42,7 @@ Docker Desktop 이 필요합니다. 설치부터는 [CONTRIBUTING.md](CONTRIBUTI
 
 ### 1. 환경 변수
 
-루트에 `.env` 를 만듭니다. **이 파일은 커밋하지 않습니다.**
+루트에 `.env` 를 만듭니다. **실제 형식은 example.env를 참고해주세요.**
 
 ```dotenv
 CEREBRAS_API_KEY=...    # SQL 생성 LLM. 없으면 GROQ_API_KEY 로 같은 모델을 쓴다
@@ -219,13 +219,3 @@ docs/        ADR, 스키마 설계, 시스템 설계, 실험 결과, 트러블�
 | [docs/study/](docs/study/) | 관련 논문 정리와 보고서 관련연구 초안 |
 | [docs/troubleshooting/](docs/troubleshooting/) | 겪은 문제와 조치 |
 | [docs/issues/guide.md](docs/issues/guide.md) | 이슈·커밋·PR 규칙 |
-
-### 커밋과 PR
-
-커밋 메시지는 `#<이슈번호>/<타입>(<범위>): <내용>` 형식입니다.
-
-```
-#29/fix(nl2sql): 견적 조합 요청을 거절하지 않는다
-```
-
-PR 은 `main` 이 아니라 **`dev` 를 대상으로** 보냅니다.
