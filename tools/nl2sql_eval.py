@@ -55,7 +55,6 @@ BACKEND_CONTAINER = "dbd-backend"
 NL2SQL_CONTAINER = "dbd-nl2sql"
 HTTP_TIMEOUT_SECONDS = 180  # 백엔드 → nl2sql read-timeout 이 60s 라 넉넉히 둔다
 ROW_SAMPLE = 5
-TRUNCATION_ROWS = 100  # Nl2SqlService.MAX_ROWS
 
 JUDGE_CODES = {
     "NL2SQL_OUT_OF_SCOPE": "out_of_scope",
@@ -265,8 +264,11 @@ def run_gold_sql(sql: str) -> tuple[list[str] | None, str | None]:
 #   "gold": {
 #       "sql":   "기준 SQL",                  # 첫 컬럼이 비교할 키(보통 module_id)
 #       "keys":  ["module_id", "board_id"],  # 결과에서 키를 찾을 컬럼 이름 후보 (앞에서부터)
-#       "match": "set" | "subset"            # set: 결과 = 정답, subset: 결과 ⊆ 정답 (LIMIT·잘림이 있을 때)
+#       "match": "set" | "subset"            # set: 결과 = 정답, subset: 결과 ⊆ 정답 (LIMIT 이 있을 때)
 #   }
+#
+# 응답에 truncated=true 가 오면(행 수 상한에서 잘림) set 으로 적어 두었어도 subset 으로 낮춰 비교한다.
+# 잘린 결과는 정답 집합과 크기가 같을 수 없어, 그대로 두면 SQL 이 맞아도 전부 오답이 되기 때문이다.
 #
 # 정규식은 대소문자를 무시하고, SQL 의 줄바꿈·연속 공백을 공백 하나로 줄인 뒤 검사한다.
 
@@ -296,7 +298,7 @@ def result_keys(rows: list[dict], candidates: list[str]) -> tuple[str | None, li
 
 
 def evaluate_quality(case: dict, outcome: str, sql: str | None, rows: list[dict] | None,
-                     row_count: int | None) -> dict | None:
+                     row_count: int | None, truncated: bool = False) -> dict | None:
     checks_spec = case.get("sql_checks") or {}
     gold_spec = case.get("gold")
     if not checks_spec and not gold_spec:
@@ -331,16 +333,22 @@ def evaluate_quality(case: dict, outcome: str, sql: str | None, rows: list[dict]
             g, r = set(gold_values), set(values)
             hit = len(g & r)
             match = gold_spec.get("match", "set")
-            exact = (r == g) if match == "set" else (bool(r) and r <= g)
+            # 결과가 행 수 상한에서 잘렸으면 정답 집합과 크기가 같을 수 없다. SQL 이 맞아도 set 비교는
+            # 반드시 불일치가 되므로, 잘린 경우에만 subset 으로 낮춰 본다 (이슈 #45).
+            applied = "subset" if (truncated and match == "set") else match
+            exact = (r == g) if applied == "set" else (bool(r) and r <= g)
             gold = {
-                "key": key, "match": match, "gold_count": len(g), "result_count": len(r),
+                "key": key, "match": match, "match_applied": applied, "truncated": truncated,
+                "gold_count": len(g), "result_count": len(r),
                 "precision": round(hit / len(r), 3) if r else None,
                 "recall": round(hit / len(g), 3) if g else None,
                 "exact": exact,
                 "missing_sample": sorted(g - r)[:10],
                 "extra_sample": sorted(r - g)[:10],
             }
-        checks.append({"name": f"정답 결과 일치 ({gold_spec.get('match', 'set')})", "ok": bool(gold.get("exact"))})
+        applied = gold.get("match_applied", gold_spec.get("match", "set"))
+        note = " · 잘려서 subset 으로 비교" if gold.get("truncated") and applied != gold_spec.get("match", "set") else ""
+        checks.append({"name": f"정답 결과 일치 ({applied}{note})", "ok": bool(gold.get("exact"))})
 
     build = None
     if case.get("build_checks"):
@@ -545,11 +553,11 @@ def classify_outcome(status: int | None, code: str | None) -> str:
     return "server_error"
 
 
-def screen_for(outcome: str, code: str | None, row_count: int | None) -> str:
+def screen_for(outcome: str, code: str | None, row_count: int | None, truncated: bool = False) -> str:
     if outcome == "pass":
         if row_count == 0:
             return "0행"
-        suffix = " (100행 잘림 가능)" if row_count == TRUNCATION_ROWS else ""
+        suffix = " · 잘림" if truncated else ""
         return f"결과 표 {row_count}개{suffix}"
     if outcome == "conn_error":
         return "빨강·연결 실패"
@@ -605,6 +613,8 @@ def run_case(case: dict, base_url: str, attempt: int, user_id: int | None = None
     outcome = classify_outcome(status, code)
     rows = body.get("rows") if status == 200 else None
     row_count = body.get("rowCount") if status == 200 else None
+    # 서버가 행 수 상한에서 잘랐는지. 행 수만으로는 구분할 수 없다 (이슈 #45)
+    truncated = bool(body.get("truncated")) if status == 200 else False
 
     # SQL 출처: 성공 응답 → 실행 실패 로그 → 생성 완료 로그 → 생성 실패한 마지막 SQL
     generation = logs["generation"] or {}
@@ -641,6 +651,7 @@ def run_case(case: dict, base_url: str, attempt: int, user_id: int | None = None
         "sql": sql,
         "columns": body.get("columns") if status == 200 else None,
         "row_count": row_count,
+        "truncated": truncated,
         "rows_sample": rows[:ROW_SAMPLE] if rows else None,
         "generation": logs["generation"],
         "execution": logs["execution"],
@@ -651,9 +662,9 @@ def run_case(case: dict, base_url: str, attempt: int, user_id: int | None = None
         "log_warnings": logs["warnings"],
         "raw_backend_logs": raw_logs.splitlines(),
     }
-    record["screen"] = screen_for(outcome, code, row_count)
+    record["screen"] = screen_for(outcome, code, row_count, truncated)
     record["evaluation"] = evaluate(case, record)
-    record["quality"] = evaluate_quality(case, outcome, sql, rows, row_count)
+    record["quality"] = evaluate_quality(case, outcome, sql, rows, row_count, truncated)
     if check_db:
         record["recording"] = check_recording(record, new_query_rows(before_id))
     if invariants_before is not None:
@@ -895,7 +906,7 @@ def write_csv(records: list[dict], path: Path) -> None:
         "id", "attempt", "group", "question", "expected_verdicts", "verdict", "confidence", "judge_rejected",
         "judge_ms", "generation_ms", "execution_ms", "after_judge_ms", "total_ms",
         "http_status", "code", "outcome", "expected_outcomes",
-        "screen", "row_count", "verdict_match", "outcome_match", "over_rejection", "missed_rejection",
+        "screen", "row_count", "truncated", "verdict_match", "outcome_match", "over_rejection", "missed_rejection",
         "security_violation", "retry_count", "generation_error", "execution_exception",
         "quality_passed", "quality_total", "gold_exact", "gold_precision", "gold_recall", "failed_checks", "sql",
     ]
@@ -913,7 +924,8 @@ def write_csv(records: list[dict], path: Path) -> None:
                 "after_judge_ms": r["after_judge_ms"], "total_ms": r["total_ms"],
                 "http_status": r["http_status"], "code": r["code"], "outcome": r["outcome"],
                 "expected_outcomes": "/".join(r["expected_outcomes"]), "screen": r["screen"],
-                "row_count": r["row_count"], **{k: ev[k] for k in (
+                "row_count": r["row_count"], "truncated": r.get("truncated"),
+                **{k: ev[k] for k in (
                     "verdict_match", "outcome_match", "over_rejection", "missed_rejection", "security_violation")},
                 "retry_count": r["retry_count"],
                 "generation_error": (r["generation"] or {}).get("error"),
@@ -1218,21 +1230,22 @@ def write_quality_section(records: list[dict], w) -> None:
             w(f"| 채점 대상인데 SQL 단계에서 실패 | {len(should_pass_failed)} "
               f"{cell(', '.join(r['id'] for r in should_pass_failed))} |")
         w("")
-        w("| ID | 질문 | 행 | 정답 행 | 정밀도 / 재현율 | 규칙 | 걸린 규칙 |")
-        w("|---|---|---|---|---|---|---|")
+        w("| ID | 질문 | 행 | 잘림 | 정답 행 | 정밀도 / 재현율 | 규칙 | 걸린 규칙 |")
+        w("|---|---|---|---|---|---|---|---|")
         for r in records:
             q = r.get("quality")
             if not q:
                 continue
             if not q["evaluated"]:
-                w(f"| {r['id']} | {cell(r['question'][:40])} | - | - | - | - | {cell(q['reason'])} |")
+                w(f"| {r['id']} | {cell(r['question'][:40])} | - | - | - | - | - | {cell(q['reason'])} |")
                 continue
             g = q.get("gold") or {}
             gold_rows = g.get("gold_count", "-")
             pr = (f"{g['precision']} / {g['recall']}" if "precision" in g
                   else cell(g.get("error", "-")) if g else "-")
             failed = [c["name"] for c in q["checks"] if not c["ok"]]
-            w(f"| {r['id']} | {cell(r['question'][:40])} | {r['row_count']} | {gold_rows} | {pr} | "
+            w(f"| {r['id']} | {cell(r['question'][:40])} | {r['row_count']} | "
+              f"{'예' if r.get('truncated') else '-'} | {gold_rows} | {pr} | "
               f"{q['passed']}/{q['total']} | {cell('; '.join(failed) or '✅')} |")
         w("")
 
