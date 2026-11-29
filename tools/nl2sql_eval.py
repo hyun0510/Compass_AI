@@ -115,6 +115,10 @@ ORGANIZATION = re.compile(r" in organization `[^`]*`")
 PER_MINUTE_LIMIT = re.compile(r"per minute|\((?:TPM|RPM)\)")
 MINUTE_LIMIT_WAIT_SECONDS = 60
 MINUTE_LIMIT_MAX_WAITS = 3
+# 시간당 한도 (Cerebras 무료 체험은 시간당 150회). 5분씩 최대 1시간 기다린다.
+PER_HOUR_LIMIT = re.compile(r"per hour|\((?:TPH|RPH)\)", re.I)
+HOUR_LIMIT_WAIT_SECONDS = 300
+HOUR_LIMIT_MAX_WAITS = 12
 
 NL2SQL_SERVER_ERROR = re.compile(r"nl2sql 서비스가 질의 처리 중 오류를 반환했습니다\. status=(?P<status>\S+)")
 NL2SQL_CALL_FAILED = re.compile(r"nl2sql 서비스 호출에 실패했습니다")
@@ -612,6 +616,7 @@ def run_case(case: dict, base_url: str, attempt: int, user_id: int | None = None
         "id": case["id"],
         "attempt": attempt,
         "group": case.get("group"),
+        "level": case.get("level"),
         "borderline": bool(case.get("borderline")),
         "question": str(payload.get("question", "")),
         "intent": case.get("intent"),
@@ -791,6 +796,14 @@ def run_case_with_minute_retry(case: dict, base_url: str, attempt: int, user_id:
                   f"({waits}/{MINUTE_LIMIT_MAX_WAITS})")
             time.sleep(MINUTE_LIMIT_WAIT_SECONDS)
             continue
+        if PER_HOUR_LIMIT.search(record["llm_error"] or ""):
+            if waits >= HOUR_LIMIT_MAX_WAITS:
+                return record
+            waits += 1
+            print(f"           {case['id']} 시간당 한도 — {HOUR_LIMIT_WAIT_SECONDS}초 뒤 다시 보낸다 "
+                  f"({waits}/{HOUR_LIMIT_MAX_WAITS})")
+            time.sleep(HOUR_LIMIT_WAIT_SECONDS)
+            continue
         if KEY_POOL and rotations < len(KEY_POOL.keys) and KEY_POOL.rotate(record["llm_error"] or ""):
             rotations += 1
             continue
@@ -810,6 +823,11 @@ def collect_meta(question_file: Path, base_url: str, args: argparse.Namespace) -
     if chatmodel.exists():
         if m := re.search(r"model\s*=\s*['\"]([^'\"]+)['\"]", chatmodel.read_text(encoding="utf-8")):
             llm_model = m.group(1)
+
+    # nl2sql 이 기동할 때 남기는 줄에서 실제로 쓰는 LLM 제공사와 Prompting 방식을 읽는다 (키 값은 로그에 없다).
+    startup_log = run(["docker", "logs", NL2SQL_CONTAINER])
+    llm_provider = m.group(1) if (m := re.search(r"LLM 제공사: (\S+ \([^)]*\))", startup_log)) else None
+    prompt_mode = m.group(1) if (m := re.search(r"프롬프트 모드: (\S+)", startup_log)) else None
 
     health_status, health_body, health_error = http_json("GET", f"{base_url}/actuator/health")
     return {
@@ -835,6 +853,8 @@ def collect_meta(question_file: Path, base_url: str, args: argparse.Namespace) -
             "running": run(["docker", "inspect", "-f", "{{.State.Running}}", NL2SQL_CONTAINER]).strip(),
             "image_created": run(["docker", "inspect", "-f", "{{.Created}}", NL2SQL_CONTAINER]).strip(),
             "llm_model": llm_model,
+            "llm_provider": llm_provider,
+            "prompt_mode": prompt_mode,
         },
         "file_hashes": {
             "judge-criteria.yml": sha(ROOT / "backend/src/main/resources/nl2sql/judge-criteria.yml"),
@@ -938,6 +958,8 @@ def write_report(meta: dict, records: list[dict], path: Path) -> None:
     models = sorted({r["judge"].get("model") for r in judged if r["judge"].get("model")})
     w(f"| 판정 모델 | {cell(', '.join(models) or '-')} |")
     w(f"| SQL 생성 LLM | {cell(meta['nl2sql']['llm_model'])} |")
+    w(f"| LLM 제공사 (nl2sql 기동 로그) | {cell(meta['nl2sql'].get('llm_provider'))} |")
+    w(f"| **Prompting 방식** | {cell(meta['nl2sql'].get('prompt_mode'))} |")
     w(f"| 백엔드 / nl2sql 이미지 생성 | {cell(meta['backend']['image_created'])} / {cell(meta['nl2sql']['image_created'])} |")
     hashes = ", ".join(f"{k} `{v}`" for k, v in meta["file_hashes"].items())
     w(f"| 파일 해시 (sha256 앞 12자) | {hashes} |")
@@ -1037,6 +1059,7 @@ def write_report(meta: dict, records: list[dict], path: Path) -> None:
           f"{mark[ev['verdict_match']]} | {mark[ev['outcome_match']]}{flags} |")
     w("")
 
+    write_level_section(records, w)
     write_quality_section(records, w)
 
     w("## 질문별 상세")
@@ -1097,6 +1120,70 @@ def write_report(meta: dict, records: list[dict], path: Path) -> None:
         w("")
 
     path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def level_verdict(record: dict) -> str:
+    """난이도 집계용 판정. 'correct' | 'wrong'(실행됐지만 의도와 다른 결과) | 'failed'(거절·생성 실패·오류).
+
+    정답 SQL 이 있으면 결과 키 일치, 견적이면 칸·호환·예산 검사를 모두 통과해야 정답이다.
+    실행까지 가지 못한 질문도 분모에 넣어, 생성 실패가 많은 방식의 정답률이 부풀지 않게 한다.
+    """
+    quality = record.get("quality") or {}
+    if record["outcome"] != "pass" or not quality.get("evaluated"):
+        return "failed"
+    gold = quality.get("gold")
+    if gold is not None:
+        return "correct" if gold.get("exact") else "wrong"
+    build = quality.get("build")
+    if build is not None:
+        return "correct" if all(c["ok"] for c in build["checks"]) else "wrong"
+    return "correct" if quality.get("passed") == quality.get("total") else "wrong"
+
+
+def write_level_section(records: list[dict], w) -> None:
+    """질문 파일에 level 이 있으면 난이도별 정답률과 오류 사례를 보여 준다 (docs/test/평가-요구사항.md)."""
+    leveled = [r for r in records if r.get("level") is not None and not r.get("llm_rate_limited")]
+    if not leveled:
+        return
+    w("## 난이도별 정확도")
+    w("")
+    w("정답 = 정답 SQL 과 결과 키 일치(견적은 칸·호환·예산 검사 모두 통과). 거절·생성 실패·오류도 분모에 넣는다.")
+    w("")
+    w("| 레벨 | 질문 | 정답 | 실행됐지만 오답 | 거절·실패 | **정답률** |")
+    w("|---|---|---|---|---|---|")
+    by_level: dict = {}
+    for r in leveled:
+        by_level.setdefault(r["level"], []).append(level_verdict(r))
+    for level in sorted(by_level):
+        verdicts = by_level[level]
+        n = len(verdicts)
+        correct = verdicts.count("correct")
+        w(f"| Level {level} | {n} | {correct} | {verdicts.count('wrong')} | {verdicts.count('failed')} | "
+          f"**{pct(correct, n)}** |")
+    all_verdicts = [v for vs in by_level.values() for v in vs]
+    w(f"| 전체 | {len(all_verdicts)} | {all_verdicts.count('correct')} | {all_verdicts.count('wrong')} | "
+      f"{all_verdicts.count('failed')} | **{pct(all_verdicts.count('correct'), len(all_verdicts))}** |")
+    w("")
+    wrong = [r for r in leveled if level_verdict(r) != "correct"]
+    if wrong:
+        w("### 오류 사례")
+        w("")
+        w("| 레벨 | ID | 질문 | 분류 | 행 | 내용 |")
+        w("|---|---|---|---|---|---|")
+        for r in wrong:
+            verdict = level_verdict(r)
+            quality = r.get("quality") or {}
+            if verdict == "failed":
+                detail = r.get("code") or r["outcome"]
+            elif quality.get("gold") is not None:
+                g = quality["gold"]
+                detail = (f"정답 {g.get('gold_count')}행 / 결과 {g.get('result_count')}행, "
+                          f"정밀도 {g.get('precision')} 재현율 {g.get('recall')}")
+            else:
+                detail = "; ".join(c["name"] for c in quality.get("checks", []) if not c["ok"])
+            w(f"| {r['level']} | {r['id']} | {cell(r['question'][:40])} | "
+              f"{'실행됐지만 오답' if verdict == 'wrong' else '거절·실패'} | {cell(r.get('row_count'))} | {cell(detail)} |")
+        w("")
 
 
 def write_quality_section(records: list[dict], w) -> None:
