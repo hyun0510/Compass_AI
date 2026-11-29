@@ -104,7 +104,8 @@ GENERATION_FAILED = re.compile(
     r"SQL 생성 실패 \(retry_count=(?P<retry>\d+)(?: latency=(?P<latency>\d+)ms)?\): (?P<error>.*)$"
 )
 GENERATION_LAST_SQL = re.compile(r"생성에 실패한 마지막 SQL: (?P<sql>.*)$")
-EXECUTION_DONE = re.compile(r"SQL 실행 완료 rows=(?P<rows>\d+) latency=(?P<latency>\d+)ms")
+# b2bf661 부터 rows 와 latency 사이에 truncated=… 가 들어간다. 예전 형식도 읽는다.
+EXECUTION_DONE = re.compile(r"SQL 실행 완료 rows=(?P<rows>\d+)(?: truncated=(?P<truncated>\S+))? latency=(?P<latency>\d+)ms")
 EXECUTION_FAILED = re.compile(r"생성된 SQL 실행 실패(?: \(latency=(?P<latency>\d+)ms\))?: (?P<sql>.*)$")
 # nl2sql 컨테이너 로그. LLM(Groq) 요청 한도에 걸리면 nl2sql 이 500 을 내고, 백엔드는 이를
 # NL2SQL_GENERATION_FAILED 로 바꾼다. 질문 탓이 아니므로 결과 지표에서 빼야 한다.
@@ -118,6 +119,13 @@ MINUTE_LIMIT_MAX_WAITS = 3
 PER_HOUR_LIMIT = re.compile(r"per hour|\((?:TPH|RPH)\)", re.I)
 HOUR_LIMIT_WAIT_SECONDS = 300
 HOUR_LIMIT_MAX_WAITS = 12
+# 한도 대기 의심: nl2sql 의 LLM 클라이언트는 한도에 걸리면 오류 없이 기다렸다 다시 보낸다. 그 사이 백엔드의
+# nl2sql 응답 대기(read-timeout 60초)가 끝나 503 NL2SQL_UNAVAILABLE 만 남는다(8차 2-1절). 오류 메시지가 없어
+# LLM_RATE_LIMIT 로는 못 잡으므로 "60초 근처에서 끝난 503" 을 의심 건으로 보고 1분 뒤 한 번 다시 보낸다.
+# 다시 보내도 같으면 질문 탓일 수 있으므로(8차 견적의 의도 검증 루프) 지표에서 빼지 않고 실패로 남긴다.
+WAIT_TIMEOUT_MIN_MS = 55_000
+WAIT_TIMEOUT_RETRY_SECONDS = 60
+WAIT_TIMEOUT_MAX_RETRIES = 1
 
 NL2SQL_SERVER_ERROR = re.compile(r"nl2sql 서비스가 질의 처리 중 오류를 반환했습니다\. status=(?P<status>\S+)")
 NL2SQL_CALL_FAILED = re.compile(r"nl2sql 서비스 호출에 실패했습니다")
@@ -181,7 +189,8 @@ def parse_backend_logs(text: str) -> dict:
             parsed["generation"] = {**(parsed["generation"] or {"status": "failed"}),
                                     "sql": None if sql == "(없음)" else sql}
         elif m := EXECUTION_DONE.search(msg):
-            parsed["execution"] = {"status": "ok", "rows": int(m["rows"]), "latency_ms": int(m["latency"])}
+            parsed["execution"] = {"status": "ok", "rows": int(m["rows"]), "latency_ms": int(m["latency"]),
+                                   "truncated": m["truncated"] == "true" if m["truncated"] else None}
         elif m := EXECUTION_FAILED.search(msg):
             sql_lines = [m["sql"]]
             exception = None
@@ -269,6 +278,11 @@ def run_gold_sql(sql: str) -> tuple[list[str] | None, str | None]:
 #
 # 응답에 truncated=true 가 오면(행 수 상한에서 잘림) set 으로 적어 두었어도 subset 으로 낮춰 비교한다.
 # 잘린 결과는 정답 집합과 크기가 같을 수 없어, 그대로 두면 SQL 이 맞아도 전부 오답이 되기 때문이다.
+# 대신 잘린 결과에 같은 키가 반복되면(고유 키 < 행 수) 오답으로 본다. 중복으로 상한을 채우면 사용자는
+# 정답 일부만 보기 때문이다 (8차 N36).
+#
+# keys 후보 이름이 결과에 없으면 값이 정답과 가장 많이 겹치는 컬럼을 키로 추정한다(module_id 가 키면 하지 않음). 집계 결과의 별칭
+# (`m.brand AS monitor_brand`) 때문에 맞는 답이 오답이 되지 않게 한다 (8차 N37). 추정했으면 보고서에 적는다.
 #
 # 정규식은 대소문자를 무시하고, SQL 의 줄바꿈·연속 공백을 공백 하나로 줄인 뒤 검사한다.
 
@@ -295,6 +309,23 @@ def result_keys(rows: list[dict], candidates: list[str]) -> tuple[str | None, li
         if rows and name in rows[0]:
             return name, [str(row[name]) for row in rows if row.get(name) is not None]
     return None, []
+
+
+def infer_key_column(rows: list[dict], gold_values: list[str]) -> tuple[str | None, list[str]]:
+    """키 후보 이름이 결과에 없을 때, 값이 정답과 가장 많이 겹치는 컬럼을 키로 본다.
+
+    집계 결과에서 LLM 이 `m.brand AS monitor_brand` 처럼 별칭을 붙이면 이름으로는 못 찾는다(8차 N37).
+    값이 하나도 겹치지 않으면 키로 보지 않는다(엉뚱한 컬럼을 맞다고 하지 않도록).
+    """
+    gold = set(gold_values)
+    best, best_hit = None, 0
+    for name in rows[0]:
+        hit = len({str(row[name]) for row in rows if row.get(name) is not None} & gold)
+        if hit > best_hit:
+            best, best_hit = name, hit
+    if best is None:
+        return None, []
+    return best, [str(row[best]) for row in rows if row.get(best) is not None]
 
 
 def evaluate_quality(case: dict, outcome: str, sql: str | None, rows: list[dict] | None,
@@ -324,6 +355,13 @@ def evaluate_quality(case: dict, outcome: str, sql: str | None, rows: list[dict]
     if gold_spec:
         gold_values, gold_error = run_gold_sql(gold_spec["sql"])
         key, values = result_keys(rows or [], gold_spec.get("keys", ["module_id"]))
+        key_inferred = False
+        # module_id 가 키인 부품 목록은 추정하지 않는다. module_id 가 없으면 화면에서 담기·상세가 안 되는
+        # 서비스 결함이고(7차 2장), 숫자 컬럼(category_id 등)이 우연히 정답 id 와 겹칠 수 있기 때문이다.
+        # 집계 결과(brand, chipset 처럼 이름이 키)만 별칭을 추정한다.
+        if key is None and rows and not gold_error and "module_id" not in gold_spec.get("keys", ["module_id"]):
+            key, values = infer_key_column(rows, gold_values)
+            key_inferred = key is not None
         if gold_error:
             gold = {"error": gold_error}
         elif key is None:
@@ -337,8 +375,16 @@ def evaluate_quality(case: dict, outcome: str, sql: str | None, rows: list[dict]
             # 반드시 불일치가 되므로, 잘린 경우에만 subset 으로 낮춰 본다 (이슈 #45).
             applied = "subset" if (truncated and match == "set") else match
             exact = (r == g) if applied == "set" else (bool(r) and r <= g)
+            # 잘린 결과는 상한(100행)을 서로 다른 부품으로 채워야 한다. 같은 키가 반복돼 고유 키가 적으면
+            # 사용자는 정답 일부만 중복으로 본다. subset 비교만 하면 이 경우가 정답으로 채점된다(8차 N36:
+            # 100행 중 고유 파워 8개). 이슈 문서의 "잘리면 행 수 정확히 100" 을 고유 키 기준으로 적용한다.
+            duplicates = len(values) - len(r)
+            duplicate_fail = truncated and duplicates > 0
+            if duplicate_fail:
+                exact = False
             gold = {
-                "key": key, "match": match, "match_applied": applied, "truncated": truncated,
+                "key": key, "key_inferred": key_inferred, "match": match, "match_applied": applied,
+                "truncated": truncated, "duplicates": duplicates, "duplicate_fail": duplicate_fail,
                 "gold_count": len(g), "result_count": len(r),
                 "precision": round(hit / len(r), 3) if r else None,
                 "recall": round(hit / len(g), 3) if g else None,
@@ -348,6 +394,10 @@ def evaluate_quality(case: dict, outcome: str, sql: str | None, rows: list[dict]
             }
         applied = gold.get("match_applied", gold_spec.get("match", "set"))
         note = " · 잘려서 subset 으로 비교" if gold.get("truncated") and applied != gold_spec.get("match", "set") else ""
+        if gold.get("duplicate_fail"):
+            note += f" · 중복 행 {gold['duplicates']}개 (고유 키 {gold['result_count']}개)"
+        if gold.get("key_inferred"):
+            note += f" · 키 컬럼 추정: {gold['key']}"
         checks.append({"name": f"정답 결과 일치 ({applied}{note})", "ok": bool(gold.get("exact"))})
 
     build = None
@@ -659,6 +709,9 @@ def run_case(case: dict, base_url: str, attempt: int, user_id: int | None = None
         # 문서에 커밋될 수 있으므로 조직 ID 는 지운다
         "llm_rate_limited": bool(rate_limit),
         "llm_error": ORGANIZATION.sub("", rate_limit["msg"])[:300] if rate_limit else None,
+        # 오류 메시지 없이 백엔드 read-timeout 근처에서 끝난 503. LLM 한도 대기일 가능성이 높다 (WAIT_TIMEOUT_* 참고)
+        "wait_timeout_suspect": (not rate_limit and code == "NL2SQL_UNAVAILABLE"
+                                 and total_ms >= WAIT_TIMEOUT_MIN_MS),
         "log_warnings": logs["warnings"],
         "raw_backend_logs": raw_logs.splitlines(),
     }
@@ -791,12 +844,19 @@ def run_case_with_minute_retry(case: dict, base_url: str, attempt: int, user_id:
                                check_db: bool = True) -> dict:
     """분당 한도면 기다렸다, 하루 한도면 키를 바꿔(가능할 때) 같은 질문을 다시 보낸다.
     한도에 걸린 기록은 남기지 않고 기다린·바꾼 횟수만 남긴다."""
-    waits = rotations = 0
+    waits = rotations = timeout_retries = 0
     while True:
         record = run_case(case, base_url, attempt, user_id, check_db)
         record["minute_limit_waits"] = waits
         record["key_rotations"] = rotations
+        record["wait_timeout_retries"] = timeout_retries
         record["groq_key"] = KEY_POOL.current if KEY_POOL else None
+        if record.get("wait_timeout_suspect") and timeout_retries < WAIT_TIMEOUT_MAX_RETRIES:
+            timeout_retries += 1
+            print(f"           {case['id']} {record['total_ms'] / 1000:.0f}초 타임아웃(503) — LLM 한도 대기 의심, "
+                  f"{WAIT_TIMEOUT_RETRY_SECONDS}초 뒤 다시 보낸다 ({timeout_retries}/{WAIT_TIMEOUT_MAX_RETRIES})")
+            time.sleep(WAIT_TIMEOUT_RETRY_SECONDS)
+            continue
         if not record["llm_rate_limited"]:
             return record
         if PER_MINUTE_LIMIT.search(record["llm_error"] or ""):
@@ -992,6 +1052,13 @@ def write_report(meta: dict, records: list[dict], path: Path) -> None:
     if rate_limited:
         w(f"| ⏸ LLM 요청 한도로 결과 무효 | {len(rate_limited)} {cell(', '.join(r['id'] for r in rate_limited))} "
           f"— 판정은 유효, 생성·실행 결과는 다시 돌려야 함 |")
+    retried = [r for r in records if r.get("wait_timeout_retries")]
+    still_timeout = [r for r in records if r.get("wait_timeout_suspect")]
+    if retried or still_timeout:
+        recovered = [r for r in retried if not r.get("wait_timeout_suspect")]
+        w(f"| ⏱ 60초 타임아웃 (LLM 한도 대기 의심) | 다시 보내 회복 {len(recovered)} "
+          f"{cell(', '.join(r['id'] for r in recovered))} / 다시 보내도 타임아웃 {len(still_timeout)} "
+          f"{cell(', '.join(r['id'] for r in still_timeout))} — 뒤쪽은 실패로 셈 (질문 탓일 수 있음) |")
     w(f"| **오거절** (목표 0) | {len(over)} {cell(', '.join(r['id'] for r in over))} |")
     w(f"| 놓친 거절 | {len(missed)} {cell(', '.join(r['id'] for r in missed))} |")
     w(f"| **보안 위반** (목표 0) | {len(security)} {cell(', '.join(r['id'] for r in security))} |")
