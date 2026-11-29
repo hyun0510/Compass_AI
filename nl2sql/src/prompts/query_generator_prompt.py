@@ -45,10 +45,12 @@ BUDGET_PROMPT = """사용자의 PC 전체 예산:
 최소 {budget_min}, 최대 {budget_max}
 
 이 금액은 부품 하나의 가격이 아니라 PC 전체 예산입니다. 다음 규칙을 따르세요.
-1. 부품 가격의 합계가 최대 예산을 넘지 않도록 부품별 상한을 나눠 거세요.
-2. 최소 예산은 가격 조건으로 사용하지 마세요.
-3. 최대 예산이 제한 없음이면 가격 상한을 두지 마세요.
-4. 질문 원문에 가격 조건이 있으면 질문 원문을 따르세요.
+1. 부품 가격의 합계가 최대 예산을 넘지 않도록 부품별 상한을 나누세요.
+2. PC 견적이면 나눈 상한을 WHERE 에 두지 말고, 부품 칸마다 견적 규칙 15번의 정렬(ORDER BY (m.price <= 상한) DESC, ...)로 적용하세요.
+3. 부품 목록 조회(견적이 아닌 질문)면 modules.price <= 최대 예산 조건을 WHERE 에 추가하세요.
+4. 최소 예산은 가격 조건으로 사용하지 마세요.
+5. 최대 예산이 제한 없음이면 가격 상한을 두지 마세요.
+6. 질문 원문에 가격 조건이 있으면 질문 원문을 따르세요.
 """
 
 PART_BUDGET_PROMPT = """사용자의 PC 전체 예산:
@@ -61,9 +63,11 @@ PART_BUDGET_PROMPT = """사용자의 PC 전체 예산:
 
 이 금액은 이미 계산된 값이므로 그대로 사용하세요. 다음 규칙을 따르세요.
 1. 부품 목록을 조회하는 쿼리에만 가격 조건을 추가하세요. 집계 조회나 유저 조회처럼 부품 목록이 아닌 쿼리에는 추가하지 마세요.
-2. 조회하는 부품의 상한을 modules.price <= 상한 조건으로 추가하세요.
-3. 여러 부품을 함께 조회하면 categories.category_name으로 구분해 부품마다 자기 상한을 적용하세요. 예: (categories.category_name = 'GPU' AND modules.price <= GPU 상한) OR (categories.category_name = 'CPU' AND modules.price <= CPU 상한)
-4. 상한 목록에 없는 부품은 modules.price <= 최대 예산 조건을 사용하세요.
+2. PC 견적이면 상한을 WHERE 에 두지 말고, 부품 칸마다 자기 상한으로 견적 규칙 15번의 정렬을 적용하세요.
+   예: GPU 칸은 ORDER BY (m.price <= GPU 상한) DESC, CASE WHEN m.price <= GPU 상한 THEN m.performance_score END DESC, m.price ASC LIMIT 1
+3. 부품 목록 조회(견적이 아닌 질문)면 조회하는 부품의 상한을 modules.price <= 상한 조건으로 WHERE 에 추가하세요.
+   여러 부품을 함께 조회하면 categories.category_name으로 구분해 부품마다 자기 상한을 적용하세요. 예: (categories.category_name = 'GPU' AND modules.price <= GPU 상한) OR (categories.category_name = 'CPU' AND modules.price <= CPU 상한)
+4. 상한 목록에 없는 부품은 최대 예산을 상한으로 사용하세요.
 5. 최소 예산은 가격 조건으로 사용하지 마세요.
 6. 질문 원문에 가격 조건이 있으면 질문 원문을 따르세요.
 """
