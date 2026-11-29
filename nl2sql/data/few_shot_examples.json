@@ -109,7 +109,7 @@
   },
   {
     "question": "1TB 이상 SSD 중 읽기 속도가 가장 빠른 3개는?",
-    "sql": "SELECT m.name, s.capacity, s.read_speed, m.price FROM modules m JOIN ssds s ON s.module_id = m.module_id WHERE s.capacity >= 1000 ORDER BY s.read_speed DESC LIMIT 3"
+    "sql": "SELECT m.name, s.capacity, s.read_speed, m.price FROM modules m JOIN ssds s ON s.module_id = m.module_id WHERE s.capacity >= 960 ORDER BY s.read_speed DESC LIMIT 3"
   },
   {
     "question": "10만원 이하 M.2 SSD 보여줘",

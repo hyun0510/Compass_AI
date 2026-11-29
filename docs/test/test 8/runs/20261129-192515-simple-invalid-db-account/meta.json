@@ -1,0 +1,70 @@
+{
+  "question_file": "docs\\test\\test 8\\test_8_questions.json",
+  "started_at": "2026-11-29T19:25:15",
+  "base_url": "http://localhost:8080",
+  "args": {
+    "question_file": "docs/test/test 8/test_8_questions.json",
+    "only": null,
+    "repeat": 1,
+    "delay": 20.0,
+    "base_url": "http://localhost:8080",
+    "out": "docs/test/test 8/runs/20261129-192515-simple",
+    "report_only": null,
+    "skip_preflight": false,
+    "continue_on_rate_limit": false,
+    "drop_rate_limited": null,
+    "check_gold": false,
+    "user_id": 2,
+    "no_db_check": false,
+    "history_check": null,
+    "other_user_id": null,
+    "groq_keys": "groq_keys.json",
+    "start_attempt": 1,
+    "wait_for_keys": true
+  },
+  "git": {
+    "branch": "",
+    "commit": "fad1eec Merge pull request #53 from xtkww971/dev",
+    "dirty": [
+      " M backend/src/main/java/com/database_design/demo/domain/nl2sql/service/Nl2SqlService.java",
+      " M backend/src/main/java/com/database_design/demo/global/config/Nl2SqlConfig.java",
+      " M backend/src/main/resources/application.yml",
+      " M backend/src/test/java/com/database_design/demo/domain/nl2sql/service/Nl2SqlServiceTest.java",
+      " M docker-compose.yml",
+      "?? backend/src/main/java/com/database_design/demo/global/config/Nl2SqlReadOnlyDataSource.java",
+      "?? backend/src/main/resources/db/migration/V8__create_nl2sql_readonly_user.sql",
+      "?? \"docs/issues/nl2sql-100\\355\\226\\211-\\354\\240\\234\\355\\225\\234\\352\\263\\274-\\353\\215\\260\\354\\235\\264\\355\\204\\260-3000\\352\\260\\234-\\355\\231\\225\\354\\236\\245.md\"",
+      "?? \"docs/test/test 8/\"",
+      "?? \"docs/\\352\\262\\260\\352\\263\\274\\353\\263\\264\\352\\263\\240\\354\\204\\234_\\354\\203\\230\\355\\224\\214(1).pdf\"",
+      "?? \"docs/\\352\\262\\260\\352\\263\\274\\353\\263\\264\\352\\263\\240\\354\\204\\234_\\354\\203\\230\\355\\224\\214(2).pdf\"",
+      "?? example.env"
+    ]
+  },
+  "backend": {
+    "health": {
+      "groups": [
+        "liveness",
+        "readiness"
+      ],
+      "status": "UP"
+    },
+    "image_created": "2026-11-29T08:35:33.598989425Z",
+    "confidence_threshold_env": "0.65",
+    "typesafe_key_present": true,
+    "criteria_location_env": null
+  },
+  "nl2sql": {
+    "running": "true",
+    "image_created": "2026-11-29T10:25:03.239012653Z",
+    "llm_model": null,
+    "llm_provider": "groq (openai/gpt-oss-120b)",
+    "prompt_mode": "simple"
+  },
+  "file_hashes": {
+    "judge-criteria.yml": "bcfe9371b7d2",
+    "schema-summary.txt": "54c62bc24bcd",
+    "schema_docs.json": "3158b1dc1d79",
+    "few_shot_examples.json": "1028f63ddf16",
+    "chroma.sqlite3": "4d020d1ef70a"
+  }
+}

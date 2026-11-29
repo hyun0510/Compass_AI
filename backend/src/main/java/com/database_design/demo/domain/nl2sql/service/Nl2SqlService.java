@@ -7,6 +7,7 @@ import com.database_design.demo.domain.nl2sql.dto.JudgeResult;
 import com.database_design.demo.domain.nl2sql.dto.NlQueryRequest;
 import com.database_design.demo.domain.nl2sql.dto.NlQueryResponse;
 import com.database_design.demo.domain.nl2sql.entity.NlQueryStatus;
+import com.database_design.demo.global.config.Nl2SqlReadOnlyDataSource;
 import com.database_design.demo.global.config.TypeSafeProperties;
 import com.database_design.demo.global.error.BusinessException;
 import com.database_design.demo.global.error.ErrorCode;
@@ -19,11 +20,12 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import javax.sql.DataSource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.JdbcUtils;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Slf4j
@@ -31,28 +33,33 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class Nl2SqlService {
 
     // LLM 이 만든 쿼리라 결과가 과도하게 커지거나 오래 걸리지 않도록 막는다.
-    private static final int MAX_ROWS = 100;
     private static final int QUERY_TIMEOUT_SECONDS = 10;
 
     private final AnswerabilityJudgeClient judgeClient;
     private final Nl2SqlClient nl2SqlClient;
     private final TypeSafeProperties typeSafeProperties;
     private final NlQueryRecorder recorder;
+    // 돌려줄 수 있는 최대 행 수. 상한을 올리면 잘못 만든 조합 쿼리의 응답이 그만큼 커진다.
+    private final int maxRows;
     private final JdbcTemplate jdbcTemplate;
     // 생성된 SQL 만 읽기 전용 트랜잭션에서 돌린다. 질문 기록(NlQueryRecorder)은 쓰기라서 이 트랜잭션 밖에서 한다.
     private final TransactionTemplate readOnlyTransaction;
 
     public Nl2SqlService(AnswerabilityJudgeClient judgeClient, Nl2SqlClient nl2SqlClient,
-            TypeSafeProperties typeSafeProperties, NlQueryRecorder recorder, DataSource dataSource,
-            PlatformTransactionManager transactionManager) {
+            TypeSafeProperties typeSafeProperties, NlQueryRecorder recorder,
+            @Value("${nl2sql.max-rows:100}") int maxRows, Nl2SqlReadOnlyDataSource readOnlyDataSource) {
         this.judgeClient = judgeClient;
         this.nl2SqlClient = nl2SqlClient;
         this.typeSafeProperties = typeSafeProperties;
         this.recorder = recorder;
+        this.maxRows = maxRows;
+        // 생성된 SQL 은 조회 전용 계정(V8)으로 실행한다. 부품·호환 뷰 외의 테이블은 권한 오류로 끝난다.
+        DataSource dataSource = readOnlyDataSource.dataSource();
         this.jdbcTemplate = new JdbcTemplate(dataSource);
-        this.jdbcTemplate.setMaxRows(MAX_ROWS);
+        // 상한보다 1행 더 읽는다. 그 1행이 왔는지로 "딱 상한만큼"과 "잘린 것"을 구분한다.
+        this.jdbcTemplate.setMaxRows(maxRows + 1);
         this.jdbcTemplate.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-        this.readOnlyTransaction = new TransactionTemplate(transactionManager);
+        this.readOnlyTransaction = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
         this.readOnlyTransaction.setReadOnly(true);
     }
 
@@ -106,7 +113,8 @@ public class Nl2SqlService {
                     e.getMostSpecificCause().getMessage(), startedAt);
             throw new BusinessException(ErrorCode.NL2SQL_EXECUTION_FAILED);
         }
-        log.info("SQL 실행 완료 rows={} latency={}ms", response.rowCount(), elapsedMs(executionStartedAt));
+        log.info("SQL 실행 완료 rows={} truncated={} latency={}ms",
+                response.rowCount(), response.truncated(), elapsedMs(executionStartedAt));
 
         NlQueryResponse finalResponse = response;
         Long queryId = record(() -> recorder.recordSuccess(request.userId(), request.question(), judged,
@@ -130,8 +138,23 @@ public class Nl2SqlService {
                 }
                 rows.add(row);
             }
-            return new NlQueryResponse(question, sql, columns, rows, rows.size(), null);
+
+            return trimToLimit(question, sql, columns, rows, maxRows);
         });
+    }
+
+    /**
+     * 상한 + 1 행까지 읽어 둔 결과를 상한에 맞춰 자른다. 더 읽힌 1행이 있으면 뒤에 결과가 더 있다는 뜻이므로,
+     * 그 행은 돌려주지 않고 {@code truncated} 로만 알린다.
+     *
+     * <p>딱 상한만큼 나온 결과와 잘린 결과를 행 수만으로는 구분할 수 없어서 이 표시가 필요하다.
+     * 화면 안내와 평가 채점이 이 값을 본다.
+     */
+    static NlQueryResponse trimToLimit(String question, String sql, List<String> columns,
+            List<Map<String, Object>> rows, int maxRows) {
+        boolean truncated = rows.size() > maxRows;
+        List<Map<String, Object>> kept = truncated ? new ArrayList<>(rows.subList(0, maxRows)) : rows;
+        return new NlQueryResponse(question, sql, columns, kept, kept.size(), null, truncated);
     }
 
     /**

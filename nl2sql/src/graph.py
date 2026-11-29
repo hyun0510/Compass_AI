@@ -11,10 +11,10 @@ from src.nodes.validator import validator
 MAX_RETRY = 3
 
 def route_by_programs(state: GraphState)-> str:
-    """사용자가 프로그램을 입력했으면 권장 사양을 검색하고, 아니면 건너뜀"""
+    """사용자가 프로그램을 입력했으면 권장 사양을 검색하고, 아니면 바로 질문으로 용도를 판단"""
     if state.get("programs"):
         return "program"
-    return "schema"
+    return "usage"
 
 def route_after_validation(state: GraphState)-> str:
     """쿼리 검증 후 재생성할지 종료할지 판단"""
@@ -37,7 +37,7 @@ def build_graph():
     builder.add_conditional_edges(
         START,
         route_by_programs,
-        {"program": "program_spec_retriever", "schema": "schema_retriever"}
+        {"program": "program_spec_retriever", "usage": "usage_classifier"}
     )
     builder.add_edge("program_spec_retriever", "usage_classifier")
     builder.add_edge("usage_classifier", "schema_retriever")

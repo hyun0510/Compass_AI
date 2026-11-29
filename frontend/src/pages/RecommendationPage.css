@@ -613,6 +613,18 @@
   font-weight: 600;
 }
 
+/* 결과가 행 수 상한에서 잘렸을 때의 안내. 오류가 아니라 안내라 경고색을 쓰지 않는다. */
+.recommendation-page__result-truncated {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.1);
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
 .recommendation-page__cart-link {
   color: #93c5fd;
   text-decoration: none;

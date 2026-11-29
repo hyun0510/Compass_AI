@@ -20,12 +20,12 @@ import com.database_design.demo.domain.nl2sql.dto.JudgeResult;
 import com.database_design.demo.domain.nl2sql.dto.NlQueryRequest;
 import com.database_design.demo.domain.nl2sql.dto.Verdict;
 import com.database_design.demo.domain.nl2sql.entity.NlQueryStatus;
+import com.database_design.demo.global.config.Nl2SqlReadOnlyDataSource;
 import com.database_design.demo.global.config.TypeSafeProperties;
 import com.database_design.demo.global.error.BusinessException;
 import com.database_design.demo.global.error.ErrorCode;
 import java.time.Duration;
 import javax.sql.DataSource;
-import org.springframework.transaction.PlatformTransactionManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -48,8 +48,8 @@ class Nl2SqlServiceTest {
     private final NlQueryRecorder recorder = mock(NlQueryRecorder.class);
 
     private final Nl2SqlService service = new Nl2SqlService(
-            judgeClient, nl2SqlClient, properties(), recorder, mock(DataSource.class),
-            mock(PlatformTransactionManager.class));
+            judgeClient, nl2SqlClient, properties(), recorder, 100,
+            new Nl2SqlReadOnlyDataSource(mock(DataSource.class), false));
 
     private static TypeSafeProperties properties() {
         return new TypeSafeProperties("key", "https://api.typesafe.ai", "jev-1.14.0",
