@@ -171,6 +171,23 @@ LLM([chatmodel.py](../nl2sql/src/chatmodel.py), Groq `openai/gpt-oss-120b`, temp
 
 `EXPLAIN`은 실행 계획만 확인하므로 데이터를 읽거나 바꾸지 않는다. MySQL 접속 정보는 Docker에서는 `DB_*`, 로컬에서는 루트 `.env`의 `MYSQL_*` 값을 쓴다.
 
+### 의도 검증
+
+[nl2sql/src/prompts/intent_validator_prompt.py](../nl2sql/src/prompts/intent_validator_prompt.py)
+
+위 검사로는 실행은 되지만 질문과 다른 SQL(예산 무시, 저장 형식이 다른 값 비교로 0행, 합계 사후 필터, 소켓 불일치, 여러 부품을 한 행에 붙인 결과)을 잡지 못한다. 그래서 문법 검사를 통과한 SQL은 LLM을 한 번 더 불러 질문·프로그램·예산·스키마와 함께 보고 의도와 맞는지 판정한다.
+
+5. 질문의 조건이 빠짐없이 반영됐는지, 없는 조건을 추가하지 않았는지
+6. 문자열 비교값이 스키마 설명의 저장 형식과 맞는지
+7. 예산이 가격 조건(정렬 상한 포함)으로 반영됐는지, 합계로만 거르지 않았는지
+8. 견적이면 부품당 1행 + `category_name`, 부품 칸이 다 있는지, 호환 뷰로 이어서 골랐는지
+
+맞지 않으면 `error`에 `질문 의도와 맞지 않는 쿼리입니다: <사유>`를 담아 재생성으로 보낸다. 사유는 재시도 프롬프트에 그대로 들어간다.
+
+- 확실하지 않으면 통과로 판정하게 해 불필요한 재생성을 줄인다.
+- 판정 호출이 실패하면(429, 응답 형식 오류 등) 통과시킨다(fail-open).
+- Simple Prompting 모드(`NL2SQL_PROMPT_MODE=simple`)에서는 비교 기준선을 바꾸지 않으려고 건너뛴다.
+
 ### 재시도 분기
 
 [nl2sql/src/graph.py](../nl2sql/src/graph.py) `route_after_validation()`
@@ -195,7 +212,7 @@ LLM([chatmodel.py](../nl2sql/src/chatmodel.py), Groq `openai/gpt-oss-120b`, temp
 
 ## 알아둘 점
 
-- **LLM 호출 횟수**: 질의 하나당 SQL 생성 1~3번이다. `programs`와 `budget_max`가 모두 있으면 용도 판단 1번이 더해져 2~4번이다.
+- **LLM 호출 횟수**: 질의 하나당 SQL 생성 1~3번이고, 문법 검사를 통과한 생성마다 의도 검증 1번이 붙어 최대 6번이다. `programs`와 `budget_max`가 모두 있으면 용도 판단 1번이 더해진다.
 - **MySQL 필요**: 검증에서 `EXPLAIN`을 실행하므로 MySQL이 꺼져 있으면 모든 질의가 SQL을 3번 생성한 뒤 실패한다.
 - **실행 위치**: `./vectordb`, `data/*.json`을 상대 경로로 열기 때문에 로컬에서는 `nl2sql/` 폴더에서 실행해야 한다. Docker에서는 작업 폴더가 `/app`이라 따로 신경 쓰지 않아도 된다.
 - **필수 테이블 필터**: `modules`, `categories`는 문서 안의 `"table": "modules"` 문자열로 찾는다. 스키마 문서를 적재하는 `json.dumps` 형식을 바꾸면 필터가 동작하지 않을 수 있다.

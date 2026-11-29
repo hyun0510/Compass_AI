@@ -7,6 +7,7 @@ import com.database_design.demo.domain.nl2sql.dto.JudgeResult;
 import com.database_design.demo.domain.nl2sql.dto.NlQueryRequest;
 import com.database_design.demo.domain.nl2sql.dto.NlQueryResponse;
 import com.database_design.demo.domain.nl2sql.entity.NlQueryStatus;
+import com.database_design.demo.global.config.Nl2SqlReadOnlyDataSource;
 import com.database_design.demo.global.config.TypeSafeProperties;
 import com.database_design.demo.global.error.BusinessException;
 import com.database_design.demo.global.error.ErrorCode;
@@ -23,8 +24,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.JdbcUtils;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Slf4j
@@ -46,18 +47,19 @@ public class Nl2SqlService {
 
     public Nl2SqlService(AnswerabilityJudgeClient judgeClient, Nl2SqlClient nl2SqlClient,
             TypeSafeProperties typeSafeProperties, NlQueryRecorder recorder,
-            @Value("${nl2sql.max-rows:100}") int maxRows, DataSource dataSource,
-            PlatformTransactionManager transactionManager) {
+            @Value("${nl2sql.max-rows:100}") int maxRows, Nl2SqlReadOnlyDataSource readOnlyDataSource) {
         this.judgeClient = judgeClient;
         this.nl2SqlClient = nl2SqlClient;
         this.typeSafeProperties = typeSafeProperties;
         this.recorder = recorder;
         this.maxRows = maxRows;
+        // 생성된 SQL 은 조회 전용 계정(V8)으로 실행한다. 부품·호환 뷰 외의 테이블은 권한 오류로 끝난다.
+        DataSource dataSource = readOnlyDataSource.dataSource();
         this.jdbcTemplate = new JdbcTemplate(dataSource);
         // 상한보다 1행 더 읽는다. 그 1행이 왔는지로 "딱 상한만큼"과 "잘린 것"을 구분한다.
         this.jdbcTemplate.setMaxRows(maxRows + 1);
         this.jdbcTemplate.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-        this.readOnlyTransaction = new TransactionTemplate(transactionManager);
+        this.readOnlyTransaction = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
         this.readOnlyTransaction.setReadOnly(true);
     }
 
