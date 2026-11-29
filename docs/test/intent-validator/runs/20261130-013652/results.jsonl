@@ -1,0 +1,12 @@
+{"id": "C003", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 986, "original_match": false}
+{"id": "C012", "question": "60만원으로 최대한 좋은 게임용 컴퓨터", "expected_match": false, "kind": "structural", "match": true, "reason": "", "verdict": "구조 결함인데 통과", "ms": 917, "original_match": false}
+{"id": "C014", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": false, "kind": "structural", "match": false, "reason": "RAM 서브쿼리에 `r.capacity >= 16` 및 `r.package_count >= 2` 조건이 추가되어 있는데, 질문에 이런 사양 요구가 없으므로 질문에 없는 조건을 임의로 추가한 것이며, PC 견적에서는 이런 추가 조건을 사용하면 안 됩니다.", "verdict": "맞게 거부", "ms": 1093, "original_match": false}
+{"id": "C015", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1055, "original_match": false}
+{"id": "C016", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1139, "original_match": false}
+{"id": "C017", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 995, "original_match": false}
+{"id": "C024", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 775, "original_match": false}
+{"id": "C031", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": false, "kind": "structural", "match": true, "reason": "", "verdict": "구조 결함인데 통과", "ms": 1235, "original_match": false}
+{"id": "C036", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 903, "original_match": false}
+{"id": "C055", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1144, "original_match": false}
+{"id": "C061", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 879, "original_match": false}
+{"id": "C075", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "structural", "match": false, "reason": "1. 부품당 1행이 아니다: 최종 SELECT에 LIMIT 1을 사용해 전체 구성의 한 행만 반환하고 있어 각 부품이 별도 행으로 표시되지 않는다. LIMIT 1을 제거하고 각 부품을 별도 행으로 출력하도록 수정해야 합니다.", "verdict": "맞게 거부", "ms": 926, "original_match": false}
