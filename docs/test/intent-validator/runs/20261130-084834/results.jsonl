@@ -1,0 +1,12 @@
+{"id": "C023", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": false, "reason": "3. 호환을 무시했다: RAM과 메인보드 호환 조건이 누락되었습니다. RAM 선택에 메인보드와의 호환을 확인하는 v_ram_board_compat 조인을 추가해야 합니다.", "verdict": "예산만 어긋남-거부", "ms": 956, "original_match": false}
+{"id": "C027", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 921, "original_match": false}
+{"id": "C028", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 920, "original_match": false}
+{"id": "C033", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 890, "original_match": true}
+{"id": "C041", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 840, "original_match": false}
+{"id": "C042", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 695, "original_match": true}
+{"id": "C043", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1128, "original_match": false}
+{"id": "C044", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 907, "original_match": false}
+{"id": "C045", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 806, "original_match": false}
+{"id": "C049", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 61060, "original_match": false}
+{"id": "C052", "question": "60만원으로 최대한 좋은 게임용 컴퓨터", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 121565, "original_match": false}
+{"id": "C065", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 241946, "original_match": false}
