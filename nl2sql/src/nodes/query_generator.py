@@ -6,7 +6,9 @@ from tools.budget import format_part_budgets
 from src.prompts.query_generator_prompt import (
     SYSTEM_PROMPT, HUMAN_PROMPT, PROGRAM_SPEC_PROMPT,
     BUDGET_PROMPT, PART_BUDGET_PROMPT, RETRY_PROMPT,
+    SIMPLE_SYSTEM_PROMPT, SIMPLE_HUMAN_PROMPT,
 )
+from src.prompt_mode import BASIC_SCHEMA, is_simple
 
 class SQLGenerationResult(BaseModel):
     sql: str = Field(default="", description="생성된 SQL 쿼리. 마크다운 코드블록 없이 순수 SQL 텍스트만")
@@ -33,6 +35,18 @@ def query_generator(state: GraphState):
     budget_max = state.get("budget_max")
     usage = state.get("usage", "")
 
+
+    if is_simple():
+        # Simple Prompting: 기본 스키마와 질문만. 권장 사양·예산 규칙·few-shot 은 보강 정보라 넣지 않는다.
+        message = [
+            ("system", SIMPLE_SYSTEM_PROMPT),
+            ("human", SIMPLE_HUMAN_PROMPT)
+        ]
+        input_variables = {
+            "schema_info": BASIC_SCHEMA,
+            "question": question
+        }
+        return _generate(state, message, input_variables, query, error)
 
     message = [
         ("system", SYSTEM_PROMPT),
@@ -65,6 +79,11 @@ def query_generator(state: GraphState):
             "budget_max": f"{budget_max}원" if budget_max is not None else "제한 없음"
         })
 
+    return _generate(state, message, input_variables, query, error)
+
+
+def _generate(state: GraphState, message, input_variables, query, error):
+    """재시도면 이전 쿼리와 오류를 붙여 LLM 으로 SQL 을 만든다. 두 Prompting 방식이 같이 쓴다."""
     if state["retry_count"] > 0:
         message.append(("human", RETRY_PROMPT))
         input_variables.update({

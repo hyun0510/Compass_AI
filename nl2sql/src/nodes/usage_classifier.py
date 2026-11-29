@@ -3,6 +3,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from src.chatmodel import get_llm
 from pydantic import Field, BaseModel
 from tools.budget import BUDGET_RATIOS
+from src.prompt_mode import is_simple
 
 class UsageResult(BaseModel):
     usage: str = Field(default="", description="프로그램으로 판단한 PC 용도")
@@ -34,6 +35,9 @@ def usage_classifier(state: GraphState):
     """
     # 최대 예산이 없으면 부품별 상한을 계산할 수 없으므로 LLM을 호출하지 않음
     if state.get("budget_max") is None:
+        return {"usage": ""}
+    # Simple Prompting 은 용도별 예산 규칙을 쓰지 않으므로 판단할 필요가 없다.
+    if is_simple():
         return {"usage": ""}
 
     chain = ChatPromptTemplate.from_messages([("human", USAGE_PROMPT)]) | get_llm().with_structured_output(UsageResult, method="json_mode")
