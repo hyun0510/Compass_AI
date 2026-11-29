@@ -4,7 +4,7 @@
   --tone-fg: #fca5a5;
 
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 14px;
   margin-top: 20px;
   padding: 16px 18px;
@@ -54,7 +54,9 @@
   flex: 1;
   min-width: 0;
   display: flex;
+  min-height: 36px; /* 아이콘 높이와 맞춤 */
   flex-direction: column;
+  justify-content: center; /* 세로 중앙 정렬 추가 */
   gap: 4px;
 }
 
@@ -85,8 +87,11 @@
 .nl2sql-error-card__message {
   margin: 0;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 300;
   line-height: 1.5;
   color: #f1f5f9;
-  overflow-wrap: anywhere;
+  text-align: left; /* 왼쪽 정렬 */
+  transform: translateY(-14px);
 }
+
+

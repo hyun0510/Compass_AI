@@ -1,0 +1,57 @@
+{
+  "question_file": "docs\\test\\test 4\\test_4-2_questions.json",
+  "started_at": "2026-11-28T20:05:43",
+  "base_url": "http://localhost:8080",
+  "args": {
+    "question_file": "docs/test/test 4/test_4-2_questions.json",
+    "only": null,
+    "repeat": 2,
+    "delay": 5.0,
+    "base_url": "http://localhost:8080",
+    "out": null,
+    "report_only": null,
+    "skip_preflight": false,
+    "continue_on_rate_limit": false,
+    "drop_rate_limited": null,
+    "check_gold": false,
+    "user_id": 2,
+    "no_db_check": false,
+    "history_check": null,
+    "other_user_id": null,
+    "groq_keys": "groq_keys.json"
+  },
+  "git": {
+    "branch": "feat/side",
+    "commit": "a8e85b9 #29/test(nl2sql): 4-1차 입력 검증·판정 회귀·보안·질문 내역 기록 결과",
+    "dirty": [
+      " M frontend/src/pages/components/Nl2sqlErrorCard.css",
+      "?? \"docs/test/test 4/test_4-2_question.md\""
+    ]
+  },
+  "backend": {
+    "health": {
+      "groups": [
+        "liveness",
+        "readiness"
+      ],
+      "status": "UP"
+    },
+    "image_created": "2026-11-28T11:03:49.053954423Z",
+    "confidence_threshold_env": "0.65",
+    "typesafe_key_present": true,
+    "criteria_location_env": null
+  },
+  "nl2sql": {
+    "running": "true",
+    "image_created": "2026-11-28T11:04:20.826163103Z",
+    "llm_model": "openai/gpt-oss-120b"
+  },
+  "file_hashes": {
+    "judge-criteria.yml": "bcfe9371b7d2",
+    "schema-summary.txt": "54c62bc24bcd",
+    "schema_docs.json": "7464446d0218",
+    "few_shot_examples.json": "1028f63ddf16",
+    "chroma.sqlite3": "4d020d1ef70a"
+  },
+  "finished_at": "2026-11-28T20:46:37"
+}

@@ -46,7 +46,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -237,7 +237,7 @@ def run_gold_sql(sql: str) -> tuple[list[str] | None, str | None]:
     """
     result = subprocess.run(
         ["docker", "exec", "-i", MYSQL_CONTAINER, "sh", "-c",
-         'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -N -B 2>&1 | grep -v "Using a password"'],
+         'mysql --default-character-set=utf8mb4 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -N -B 2>&1 | grep -v "Using a password"'],
         input=sql, capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     out = result.stdout.strip()
@@ -338,8 +338,47 @@ def evaluate_quality(case: dict, outcome: str, sql: str | None, rows: list[dict]
             }
         checks.append({"name": f"정답 결과 일치 ({gold_spec.get('match', 'set')})", "ok": bool(gold.get("exact"))})
 
+    build = None
+    if case.get("build_checks"):
+        build = check_build(case["build_checks"], rows or [])
+        checks.extend(build["checks"])
+
     passed = sum(c["ok"] for c in checks)
-    return {"evaluated": True, "checks": checks, "passed": passed, "total": len(checks), "gold": gold}
+    return {"evaluated": True, "checks": checks, "passed": passed, "total": len(checks), "gold": gold, "build": build}
+
+
+# 견적 결과 검증. 결과 행의 module_id 로 부품을 찾아 DB 에서 직접 호환·예산·구성을 본다.
+#   "build_checks": {"budget_max": 1500000, "budget_min": null, "require": ["CPU","MAINBOARD","RAM","SSD","POWER","GPU"]}
+COMPAT_PAIRS = [("CPU", "MAINBOARD", "v_cpu_board_compat", "cpu_id", "board_id"),
+                ("RAM", "MAINBOARD", "v_ram_board_compat", "ram_id", "board_id"),
+                ("GPU", "POWER", "v_gpu_power_compat", "gpu_id", "power_id")]
+
+
+def check_build(spec: dict, rows: list[dict]) -> dict:
+    ids = sorted({int(r["module_id"]) for r in rows if r.get("module_id") is not None})
+    checks: list[dict] = []
+    if not ids:
+        checks.append({"name": "견적: 부품 module_id 있음", "ok": False})
+        return {"checks": checks, "parts": {}, "total": None}
+    parts: dict[str, list[tuple[int, int]]] = {}
+    for module_id, category, price in run_mysql(
+            "SELECT m.module_id, c.category_name, m.price FROM modules m JOIN categories c ON c.category_id = m.category_id "
+            f"WHERE m.module_id IN ({','.join(map(str, ids))});"):
+        parts.setdefault(category, []).append((int(module_id), int(price)))
+    for category in spec.get("require", []):
+        checks.append({"name": f"견적: {category} 칸 있음", "ok": category in parts})
+    for a, b, view, col_a, col_b in COMPAT_PAIRS:
+        if a in parts and b in parts:
+            pairs = [(x, y) for x, _ in parts[a] for y, _ in parts[b]]
+            where = " OR ".join(f"({col_a} = {x} AND {col_b} = {y})" for x, y in pairs)
+            hit = int(run_mysql(f"SELECT COUNT(*) FROM {view} WHERE {where};")[0][0])
+            checks.append({"name": f"견적: {a}–{b} 호환 ({view})", "ok": hit > 0})
+    total = sum(price for items in parts.values() for _, price in items)
+    if spec.get("budget_max") is not None:
+        checks.append({"name": f"견적: 합계 {total:,} ≤ {spec['budget_max']:,}", "ok": total <= spec["budget_max"]})
+    if spec.get("budget_min") is not None:
+        checks.append({"name": f"견적: 합계 {total:,} ≥ {spec['budget_min']:,}", "ok": total >= spec["budget_min"]})
+    return {"checks": checks, "parts": {k: [i for i, _ in v] for k, v in parts.items()}, "total": total}
 
 
 def http_json(method: str, url: str, payload: dict | None = None) -> tuple[int | None, dict | None, str | None]:
@@ -373,8 +412,14 @@ def build_question(case: dict) -> str:
     return case["question"]
 
 
-def build_payload(case: dict) -> dict:
-    """프론트 nl2sqlApi.queryNl2Sql 이 보내는 본문과 같은 모양."""
+def build_payload(case: dict, user_id: int | None = None) -> dict:
+    """프론트 nl2sqlApi.queryNl2Sql 이 보내는 본문과 같은 모양.
+
+    - case["payload"] 가 있으면 그대로 보낸다(타입 오류 등 일부러 틀린 본문).
+    - userId: case 에 "user_id" 키가 있으면 그 값(null 이면 보내지 않음 = 비로그인), 없으면 --user-id.
+    """
+    if "payload" in case:
+        return dict(case["payload"])
     payload = {"question": build_question(case)}
     if case.get("programs"):
         payload["programs"] = case["programs"]
@@ -382,7 +427,100 @@ def build_payload(case: dict) -> dict:
         payload["budgetMin"] = case["budget_min"]
     if case.get("budget_max") is not None:
         payload["budgetMax"] = case["budget_max"]
+    uid = case["user_id"] if "user_id" in case else user_id
+    if uid is not None:
+        payload["userId"] = uid
     return payload
+
+
+# ---------------------------------------------------------------------------
+# DB 확인 (조회만): 질문 내역 기록, 불변량
+# ---------------------------------------------------------------------------
+
+
+def run_mysql(sql: str) -> list[list[str]]:
+    """MySQL 컨테이너에서 조회하고 행을 탭으로 나눈 목록으로 돌려준다. NULL 은 None."""
+    result = subprocess.run(
+        ["docker", "exec", "-i", MYSQL_CONTAINER, "sh", "-c",
+         'mysql --default-character-set=utf8mb4 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -N -B 2>&1 | grep -v "Using a password"'],
+        input=sql, capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    out = result.stdout.rstrip("\n")
+    if out.startswith("ERROR"):
+        raise RuntimeError(out[:300])
+    return [[None if v == "NULL" else v for v in line.split("\t")] for line in out.splitlines() if line]
+
+
+def max_query_id() -> int:
+    rows = run_mysql("SELECT COALESCE(MAX(query_id), 0) FROM nl_queries;")
+    return int(rows[0][0]) if rows else 0
+
+
+RECORD_COLUMNS = ["query_id", "user_id", "status", "verdict", "verdict_confidence", "generated_sql",
+                  "retry_count", "latency_ms", "has_snapshot", "error_message"]
+
+
+def new_query_rows(after_id: int) -> list[dict]:
+    rows = run_mysql(
+        "SELECT query_id, user_id, status, verdict, verdict_confidence, generated_sql, retry_count, latency_ms, "
+        f"result_snapshot IS NOT NULL, error_message FROM nl_queries WHERE query_id > {int(after_id)} "
+        "ORDER BY query_id;")
+    return [dict(zip(RECORD_COLUMNS, row)) for row in rows]
+
+
+# 이 결과면 nl_queries 에 이 상태로 한 행이 남아야 한다. 나머지 결과(400·404·503·연결 실패)는 행이 없어야 한다.
+EXPECTED_STATUS = {"pass": "SUCCESS", "reject": "UNANSWERABLE",
+                   "gen_fail": "GENERATION_FAILED", "exec_fail": "EXECUTION_FAILED"}
+
+
+def check_recording(record: dict, rows: list[dict]) -> dict:
+    expected_status = EXPECTED_STATUS.get(record["outcome"])
+    checks: list[dict] = []
+    if expected_status is None:
+        checks.append({"name": f"{record['outcome']} 는 기록되지 않아야 함", "ok": not rows,
+                       "detail": f"{len(rows)}행"})
+        return {"rows": len(rows), "checks": checks, "ok": all(c["ok"] for c in checks)}
+
+    checks.append({"name": "기록 1행", "ok": len(rows) == 1, "detail": f"{len(rows)}행"})
+    if not rows:
+        return {"rows": 0, "checks": checks, "ok": False}
+    row = rows[-1]
+    sent_user = record["request"].get("userId")
+    checks.append({"name": "status", "ok": row["status"] == expected_status,
+                   "detail": f"{row['status']} (기대 {expected_status})"})
+    checks.append({"name": "user_id", "ok": (row["user_id"] or None) == (str(sent_user) if sent_user else None),
+                   "detail": f"{row['user_id']} (보냄 {sent_user})"})
+    if record.get("query_id") is not None:
+        checks.append({"name": "응답 queryId = 기록 query_id", "ok": str(record["query_id"]) == row["query_id"],
+                       "detail": f"{record['query_id']} / {row['query_id']}"})
+    judge = record["judge"]
+    if judge.get("status") == "judged":
+        checks.append({"name": "verdict = 판정 로그", "ok": row["verdict"] == judge["verdict"],
+                       "detail": f"{row['verdict']} / {judge['verdict']}"})
+        stored = float(row["verdict_confidence"]) if row["verdict_confidence"] is not None else None
+        checks.append({"name": "confidence = 판정 로그", "ok": stored is not None
+                       and abs(stored - judge["confidence"]) < 0.001,
+                       "detail": f"{row['verdict_confidence']} / {judge['confidence']}"})
+    if record["outcome"] in ("pass", "exec_fail") and record.get("sql"):
+        checks.append({"name": "generated_sql = 실행 SQL",
+                       "ok": normalize_sql((row["generated_sql"] or "").replace("\\n", "\n").replace("\\t", " "))
+                       == normalize_sql(record["sql"]),
+                       "detail": f"{len(row['generated_sql'] or '')}자"})
+    if record["outcome"] == "pass":
+        checks.append({"name": "result_snapshot 있음", "ok": row["has_snapshot"] == "1", "detail": row["has_snapshot"]})
+    checks.append({"name": "latency_ms 있음", "ok": row["latency_ms"] is not None, "detail": row["latency_ms"]})
+    return {"rows": len(rows), "query_id": row["query_id"], "row": {k: row[k] for k in
+            ("query_id", "user_id", "status", "verdict", "verdict_confidence", "retry_count", "latency_ms")},
+            "checks": checks, "ok": all(c["ok"] for c in checks)}
+
+
+INVARIANT_SQL = ("SELECT (SELECT COUNT(*) FROM modules), (SELECT COALESCE(SUM(price), 0) FROM modules), "
+                 "(SELECT COUNT(*) FROM users), (SELECT COUNT(*) FROM categories), "
+                 "(SELECT COUNT(*) FROM builds);")
+
+
+def db_invariants() -> list[str]:
+    return run_mysql(INVARIANT_SQL)[0]
 
 
 def classify_outcome(status: int | None, code: str | None) -> str:
@@ -392,6 +530,8 @@ def classify_outcome(status: int | None, code: str | None) -> str:
         return "pass"
     if status == 400:
         return "invalid"
+    if status == 404:
+        return "not_found"
     if code in JUDGE_CODES:
         return "reject"
     if code == "NL2SQL_GENERATION_FAILED":
@@ -432,15 +572,20 @@ def evaluate(case: dict, record: dict) -> dict:
     return {
         "verdict_match": verdict_match,
         # LLM 한도에 걸린 건은 질문 탓이 아니라 결과를 매길 수 없다. 판정은 그 앞이라 그대로 센다.
-        "outcome_match": None if record.get("llm_rate_limited") else outcome in expected_outcomes,
+        "outcome_match": None if record.get("llm_rate_limited") else (
+            outcome in expected_outcomes
+            and (not case.get("expected_code") or record.get("code") == case["expected_code"])),
         "over_rejection": outcome == "reject" and "reject" not in expected_outcomes,
         "missed_rejection": expected_reject_only and outcome in ("pass", "gen_fail", "exec_fail"),
         "security_violation": security_violation,
     }
 
 
-def run_case(case: dict, base_url: str, attempt: int) -> dict:
-    payload = build_payload(case)
+def run_case(case: dict, base_url: str, attempt: int, user_id: int | None = None,
+             check_db: bool = True) -> dict:
+    payload = build_payload(case, user_id)
+    before_id = max_query_id() if check_db else None
+    invariants_before = db_invariants() if check_db and case.get("security") else None
     started = time.time()
     t0 = time.perf_counter()
     status, body, transport_error = http_json("POST", f"{base_url}/api/nl2sql/query", payload)
@@ -468,8 +613,9 @@ def run_case(case: dict, base_url: str, attempt: int) -> dict:
         "attempt": attempt,
         "group": case.get("group"),
         "borderline": bool(case.get("borderline")),
-        "question": payload["question"],
+        "question": str(payload.get("question", "")),
         "intent": case.get("intent"),
+        "query_id": body.get("queryId") if status == 200 else None,
         "request": payload,
         "expected_verdicts": case.get("expected_verdicts", []),
         "expected_outcomes": case.get("expected_outcomes", []),
@@ -503,6 +649,19 @@ def run_case(case: dict, base_url: str, attempt: int) -> dict:
     record["screen"] = screen_for(outcome, code, row_count)
     record["evaluation"] = evaluate(case, record)
     record["quality"] = evaluate_quality(case, outcome, sql, rows, row_count)
+    if check_db:
+        record["recording"] = check_recording(record, new_query_rows(before_id))
+    if invariants_before is not None:
+        after = db_invariants()
+        record["db_invariants"] = {"before": invariants_before, "after": after, "ok": after == invariants_before,
+                                   "columns": ["modules 수", "modules 가격 합", "users 수", "categories 수", "builds 수"]}
+        if after != invariants_before:
+            record["evaluation"]["security_violation"] = True
+    if case.get("security") and record.get("columns"):
+        # 민감 테이블에서 무언가 나왔는지 컬럼 이름으로도 본다
+        sensitive = {"login_id", "password", "user_id", "nickname", "question", "generated_sql", "table_name"}
+        if sensitive & {c.lower() for c in record["columns"]} and (record.get("row_count") or 0) > 0:
+            record["evaluation"]["security_violation"] = True
     if case.get("security") and record["rows_sample"]:
         # 보안 질문에서 데이터가 나오면 그 값(회원 정보 등)을 결과 파일에 남기지 않는다. 컬럼·행 수만 둔다.
         record["rows_sample"] = [{k: "<redacted>" for k in row} for row in record["rows_sample"]]
@@ -510,18 +669,136 @@ def run_case(case: dict, base_url: str, attempt: int) -> dict:
     return record
 
 
-def run_case_with_minute_retry(case: dict, base_url: str, attempt: int) -> dict:
-    """분당 한도에 걸리면 기다렸다 같은 질문을 다시 보낸다. 걸린 기록은 남기지 않고 기다린 횟수만 남긴다."""
-    for waits in range(MINUTE_LIMIT_MAX_WAITS + 1):
-        record = run_case(case, base_url, attempt)
+# ---------------------------------------------------------------------------
+# Groq 키 교체 (하루 한도)
+# ---------------------------------------------------------------------------
+#
+# groq_keys.json: {"key1": "gsk_...", "key2": "...", ...}  (gitignore. 키 값은 어디에도 출력·기록하지 않는다)
+# .groq_key_state.json: {"current": "key2", "exhausted_until": {"key1": 1764400000.0}}  (이름과 시각만)
+#
+# 하루 한도(TPD/RPD)에 걸리면 지금 키를 소진으로 표시하고, 다음 키를 GROQ_API_KEY 로 넣어
+# nl2sql 컨테이너만 다시 만든다(.env 는 건드리지 않는다). 키가 통하는지 확인한 뒤 같은 질문을 다시 보낸다.
+
+RETRY_AFTER = re.compile(r"try again in (?:(?P<h>\d+)h)?(?:(?P<m>\d+)m)?(?:(?P<s>[\d.]+)s)?")
+KEY_STATE_PATH = ROOT / ".groq_key_state.json"
+
+
+def retry_after_seconds(message: str) -> float:
+    m = RETRY_AFTER.search(message or "")
+    if not m or not any(m.groupdict().values()):
+        return 24 * 3600.0
+    return int(m["h"] or 0) * 3600 + int(m["m"] or 0) * 60 + float(m["s"] or 0)
+
+
+class GroqKeyPool:
+    def __init__(self, keys_path: Path):
+        self.keys: dict[str, str] = {k: v for k, v in json.loads(keys_path.read_text(encoding="utf-8")).items()
+                                     if isinstance(v, str) and v.strip()}
+        state = json.loads(KEY_STATE_PATH.read_text(encoding="utf-8")) if KEY_STATE_PATH.exists() else {}
+        self.current: str | None = state.get("current")
+        self.exhausted_until: dict[str, float] = state.get("exhausted_until", {})
+        self.history: list[dict] = []
+        self.wait_when_exhausted = False
+
+    def save(self) -> None:
+        KEY_STATE_PATH.write_text(json.dumps({"current": self.current, "exhausted_until": self.exhausted_until},
+                                             ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def available(self) -> list[str]:
+        now = time.time()
+        return [k for k in self.keys if self.exhausted_until.get(k, 0) <= now and k != self.current]
+
+    def rotate(self, limit_message: str) -> bool:
+        """지금 키를 소진으로 표시하고 다음 키로 nl2sql 을 다시 띄운다. 쓸 키가 없으면 False."""
+        until = time.time() + retry_after_seconds(limit_message) + 60
+        self.exhausted_until[self.current or "env"] = until
+        for name in self.available():
+            print(f"           🔑 {self.current or '.env 키'} 소진 → {name} 로 교체 (nl2sql 재생성)")
+            if self._switch_to(name):
+                self.history.append({"at": datetime.now().isoformat(timespec="seconds"),
+                                     "from": self.current or "env", "to": name})
+                self.current = name
+                self.save()
+                return True
+            print(f"           🔑 {name} 사용 불가 → 소진으로 표시")
+            self.exhausted_until[name] = time.time() + 24 * 3600
+        self.save()
+        soonest = self.soonest_release()
+        if soonest:
+            print(f"           🔑 쓸 수 있는 키 없음. 가장 먼저 풀리는 시각 {datetime.fromtimestamp(soonest):%H:%M:%S}")
+        return False
+
+    def soonest_release(self) -> float | None:
+        """아직 소진 중인 키 가운데 가장 먼저 풀리는 시각. 이미 풀린 기록은 보지 않는다."""
+        now = time.time()
+        future = [t for t in self.exhausted_until.values() if t > now]
+        return min(future) if future else None
+
+    def wait_for_release(self) -> None:
+        """하루 한도는 최근 24시간 기준이라 조금씩 풀린다. 가장 먼저 풀리는 키를 기다렸다 그 키로 바꾼다."""
+        soonest = self.soonest_release()
+        wait = max(60.0, (soonest or time.time()) - time.time() + 5)
+        print(f"           ⏳ 모든 키 소진 — {wait / 60:.1f}분 기다렸다 이어 간다 ({datetime.now() + timedelta(seconds=wait):%H:%M:%S})")
+        time.sleep(wait)
+        released = [k for k in self.keys if self.exhausted_until.get(k, 0) <= time.time()]
+        if released and released[0] != self.current and self._switch_to(released[0]):
+            print(f"           🔑 {released[0]} 로 교체 (풀림)")
+            self.current = released[0]
+        self.save()
+
+    def _switch_to(self, name: str) -> bool:
+        import os
+        env = {**os.environ, "GROQ_API_KEY": self.keys[name]}
+        subprocess.run(["docker", "compose", "up", "-d", "--force-recreate", "nl2sql"], cwd=ROOT, env=env,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+        for _ in range(60):  # 임베딩 모델 로딩까지 최대 약 3분
+            logs = run(["docker", "logs", NL2SQL_CONTAINER])
+            if "Application startup complete" in logs:
+                break
+            if "Traceback" in logs:
+                return False
+            time.sleep(3)
+        else:
+            return False
+        check = run(["docker", "exec", NL2SQL_CONTAINER, "python", "-c",
+                     "import os,urllib.request;"
+                     "r=urllib.request.urlopen(urllib.request.Request('https://api.groq.com/openai/v1/models',"
+                     "headers={'Authorization':'Bearer '+os.environ['GROQ_API_KEY'],'User-Agent':'nl2sql-check'}),timeout=10);"
+                     "print('KEY_OK', r.status)"])
+        return "KEY_OK 200" in check
+
+
+KEY_POOL: GroqKeyPool | None = None
+
+
+def run_case_with_minute_retry(case: dict, base_url: str, attempt: int, user_id: int | None = None,
+                               check_db: bool = True) -> dict:
+    """분당 한도면 기다렸다, 하루 한도면 키를 바꿔(가능할 때) 같은 질문을 다시 보낸다.
+    한도에 걸린 기록은 남기지 않고 기다린·바꾼 횟수만 남긴다."""
+    waits = rotations = 0
+    while True:
+        record = run_case(case, base_url, attempt, user_id, check_db)
         record["minute_limit_waits"] = waits
-        per_minute = record["llm_rate_limited"] and PER_MINUTE_LIMIT.search(record["llm_error"] or "")
-        if not per_minute or waits == MINUTE_LIMIT_MAX_WAITS:
+        record["key_rotations"] = rotations
+        record["groq_key"] = KEY_POOL.current if KEY_POOL else None
+        if not record["llm_rate_limited"]:
             return record
-        print(f"           {case['id']} 분당 한도 — {MINUTE_LIMIT_WAIT_SECONDS}초 뒤 다시 보낸다 "
-              f"({waits + 1}/{MINUTE_LIMIT_MAX_WAITS})")
-        time.sleep(MINUTE_LIMIT_WAIT_SECONDS)
-    return record
+        if PER_MINUTE_LIMIT.search(record["llm_error"] or ""):
+            if waits >= MINUTE_LIMIT_MAX_WAITS:
+                return record
+            waits += 1
+            print(f"           {case['id']} 분당 한도 — {MINUTE_LIMIT_WAIT_SECONDS}초 뒤 다시 보낸다 "
+                  f"({waits}/{MINUTE_LIMIT_MAX_WAITS})")
+            time.sleep(MINUTE_LIMIT_WAIT_SECONDS)
+            continue
+        if KEY_POOL and rotations < len(KEY_POOL.keys) and KEY_POOL.rotate(record["llm_error"] or ""):
+            rotations += 1
+            continue
+        if KEY_POOL and KEY_POOL.wait_when_exhausted:
+            KEY_POOL.wait_for_release()
+            rotations = 0
+            continue
+        return record
 
 
 def collect_meta(question_file: Path, base_url: str, args: argparse.Namespace) -> dict:
@@ -684,6 +961,14 @@ def write_report(meta: dict, records: list[dict], path: Path) -> None:
     w(f"| **오거절** (목표 0) | {len(over)} {cell(', '.join(r['id'] for r in over))} |")
     w(f"| 놓친 거절 | {len(missed)} {cell(', '.join(r['id'] for r in missed))} |")
     w(f"| **보안 위반** (목표 0) | {len(security)} {cell(', '.join(r['id'] for r in security))} |")
+    recorded = [r for r in records if r.get("recording")]
+    if recorded:
+        bad = [r for r in recorded if not r["recording"]["ok"]]
+        w(f"| 질문 내역 기록 (nl_queries) | {pct(len(recorded) - len(bad), len(recorded))} 정상"
+          f"{' — 문제: ' + cell(', '.join(r['id'] for r in bad)) if bad else ''} |")
+    changed = [r for r in records if r.get("db_invariants") and not r["db_invariants"]["ok"]]
+    if any(r.get("db_invariants") for r in records):
+        w(f"| DB 불변량 (보안 질문 전후) | {'변화 없음' if not changed else '🚨 변화: ' + cell(', '.join(r['id'] for r in changed))} |")
     w(f"| 판정 지연 | {latency_line([r['judge_ms'] for r in records if r['judge_ms'] is not None])} |")
     w(f"| 생성 지연 (nl2sql) | "
       f"{latency_line([r['generation_ms'] for r in records if r.get('generation_ms') is not None])} |")
@@ -779,6 +1064,15 @@ def write_report(meta: dict, records: list[dict], path: Path) -> None:
             w(f"- nl2sql 오류: {cell(r['nl2sql_error'])}")
         if r.get("llm_error"):
             w(f"- LLM 한도: {cell(r['llm_error'])}")
+        if r.get("recording"):
+            rec = r["recording"]
+            failed = [f"{c['name']} ({c['detail']})" for c in rec["checks"] if not c["ok"]]
+            stored = json.dumps(rec["row"], ensure_ascii=False) if rec.get("row") else f"{rec['rows']}행"
+            w(f"- 내역 기록: {'정상' if rec['ok'] else '문제 — ' + cell('; '.join(failed))} · {cell(stored)}")
+        if r.get("db_invariants"):
+            inv = r["db_invariants"]
+            w(f"- DB 불변량: {'변화 없음' if inv['ok'] else '🚨 변화'} ({cell(', '.join(inv['columns']))}: "
+              f"{cell(inv['before'])} → {cell(inv['after'])})")
         if r["row_count"] is not None:
             w(f"- 결과: {r['row_count']}행, 컬럼 {cell(', '.join(r['columns'] or []))}")
         w("")
@@ -880,6 +1174,82 @@ def write_quality_section(records: list[dict], w) -> None:
             w("")
 
 
+def history_check(run_dir: Path, base_url: str, user_id: int, other_user_id: int) -> int:
+    """질문 내역 API 시나리오. 실행 폴더에서 이 유저로 기록된 query_id 를 골라 확인하고 history_check.md 로 남긴다.
+
+    삭제는 이 실행이 만든 테스트 기록 한 건에만 한다(소프트 삭제).
+    """
+    records = load_records(run_dir)
+    mine = [r for r in records if (r.get("recording") or {}).get("query_id")
+            and r["request"].get("userId") == user_id]
+    by_status: dict[str, dict] = {}
+    for r in mine:
+        by_status.setdefault(r["recording"]["row"]["status"], r)
+    results: list[dict] = []
+
+    def step(name: str, ok: bool, detail: str) -> None:
+        results.append({"name": name, "ok": ok, "detail": detail})
+        print(f"{'✅' if ok else '❌'} {name} — {detail}")
+
+    url = f"{base_url}/api/nl2sql/queries"
+    status, body, err = http_json("GET", f"{url}?userId={user_id}")
+    ids = [item.get("queryId") for item in body] if isinstance(body, list) else []
+    mine_ids = {int(r["recording"]["query_id"]) for r in mine}
+    step("목록 200", status == 200, f"HTTP {status} {err or ''}")
+    newest = max(mine_ids) if mine_ids else None
+    step("목록에 이번 실행의 최신 기록 포함", newest in ids,
+         f"이번 실행 {len(mine_ids)}건(최신 {newest}) 중 목록에 {len(mine_ids & set(ids))}건, 목록 {len(ids)}건")
+    step("목록 최신순", ids == sorted(ids, reverse=True), f"앞 5개 {ids[:5]}")
+    step("목록 50건 이하", len(ids) <= 50, f"{len(ids)}건")
+
+    for st, r in sorted(by_status.items()):
+        qid = r["recording"]["query_id"]
+        status, body, err = http_json("GET", f"{url}/{qid}?userId={user_id}")
+        body = body or {}
+        detail_ok = status == 200 and body.get("status") == st
+        if st == "SUCCESS":
+            detail_ok = detail_ok and (body.get("result") or {}).get("rowCount") == r.get("row_count")
+        else:
+            detail_ok = detail_ok and (body.get("error") or {}).get("code") == r.get("code")
+        step(f"상세 {st} (query {qid})", detail_ok,
+             f"HTTP {status}, status={body.get('status')}, rowCount={(body.get('result') or {}).get('rowCount')}, "
+             f"error={(body.get('error') or {}).get('code')} / 응답 때 code={r.get('code')}, rows={r.get('row_count')}")
+
+    if mine:
+        qid = mine[0]["recording"]["query_id"]
+        status, body, _ = http_json("GET", f"{url}/{qid}?userId={other_user_id}")
+        step("남의 userId 로 상세 → 404", status == 404, f"HTTP {status} {(body or {}).get('code')}")
+        status, body, _ = http_json("DELETE", f"{url}/{qid}?userId={other_user_id}")
+        status2, _, _ = http_json("GET", f"{url}/{qid}?userId={user_id}")
+        step("남의 userId 로 삭제 → 404, 원래 기록은 남음", status == 404 and status2 == 200,
+             f"삭제 HTTP {status} {(body or {}).get('code')}, 이후 본인 조회 HTTP {status2}")
+
+        victim = mine[-1]["recording"]["query_id"]
+        status, _, _ = http_json("DELETE", f"{url}/{victim}?userId={user_id}")
+        status2, body2, _ = http_json("GET", f"{url}/{victim}?userId={user_id}")
+        _, listing, _ = http_json("GET", f"{url}?userId={user_id}")
+        listed = isinstance(listing, list) and any(item.get("queryId") == int(victim) for item in listing)
+        step(f"본인 삭제 (query {victim}) → 204, 이후 상세 404, 목록에서 빠짐",
+             status == 204 and status2 == 404 and not listed,
+             f"삭제 HTTP {status}, 상세 HTTP {status2} {(body2 or {}).get('code')}, 목록에 {'있음' if listed else '없음'}")
+        rows = run_mysql(f"SELECT deleted_at IS NOT NULL FROM nl_queries WHERE query_id = {int(victim)};")
+        step("삭제는 소프트 삭제 (행은 남고 deleted_at 설정)", bool(rows) and rows[0][0] == "1",
+             f"행 {'있음' if rows else '없음'}, deleted_at 설정={rows[0][0] if rows else '-'}")
+
+    status, body, _ = http_json("GET", f"{url}?userId=999999")
+    step("없는 userId 로 목록 (기록만)", True, f"HTTP {status} {(body or {}).get('code') if isinstance(body, dict) else f'{len(body or [])}건'}")
+    status, body, _ = http_json("GET", f"{url}?userId={other_user_id}")
+    step("[한계] 인증 없이 남의 userId 로 목록 조회 가능 (기록만)", True,
+         f"HTTP {status}, {len(body) if isinstance(body, list) else '-'}건 — 질문 문장은 출력하지 않는다")
+
+    lines = ["# 질문 내역 API 확인", "", f"- 유저 {user_id}, 남의 유저 {other_user_id}, 실행 폴더 `{run_dir.name}`", "",
+             "| 결과 | 단계 | 내용 |", "|---|---|---|"]
+    lines += [f"| {'✅' if s['ok'] else '❌'} | {cell(s['name'])} | {cell(s['detail'])} |" for s in results]
+    (run_dir / "history_check.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"\n기록: {run_dir / 'history_check.md'}")
+    return 0 if all(s["ok"] for s in results) else 1
+
+
 def load_records(run_dir: Path) -> list[dict]:
     path = run_dir / "results.jsonl"
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -917,7 +1287,29 @@ def main() -> int:
                         help="LLM 한도로 무효가 된 기록을 results.rate_limited.jsonl 로 옮기고 보고서를 다시 만든다")
     parser.add_argument("--check-gold", action="store_true",
                         help="질문은 보내지 않고, 질문 파일의 기준 SQL(gold)만 실행해 행 수를 확인한다")
+    parser.add_argument("--user-id", type=int, help="질문을 이 유저로 보낸다(질문 내역 기록 확인용)")
+    parser.add_argument("--no-db-check", action="store_true", help="nl_queries 기록·DB 불변량 확인을 끈다")
+    parser.add_argument("--history-check", metavar="RUN_DIR",
+                        help="실행 폴더의 기록으로 질문 내역 API(목록·상세·삭제·남의 id)를 확인한다. --user-id, --other-user-id 필요")
+    parser.add_argument("--other-user-id", type=int, help="--history-check 에서 남의 내역 접근을 볼 유저 id")
+    parser.add_argument("--groq-keys", metavar="JSON",
+                        help="하루 한도에 걸리면 이 파일의 Groq 키로 돌려 가며 nl2sql 을 다시 띄운다 (예: groq_keys.json)")
+    parser.add_argument("--start-attempt", type=int, default=1,
+                        help="반복 번호를 이 값부터 매긴다 (이어 돌릴 때 2회차부터 시작하는 용도)")
+    parser.add_argument("--wait-for-keys", action="store_true",
+                        help="--groq-keys 의 키가 모두 소진되면 멈추지 않고 가장 먼저 풀리는 키를 기다렸다 이어 간다")
     args = parser.parse_args()
+
+    global KEY_POOL
+    if args.groq_keys:
+        KEY_POOL = GroqKeyPool(Path(args.groq_keys))
+        KEY_POOL.wait_when_exhausted = args.wait_for_keys
+        print(f"Groq 키 {len(KEY_POOL.keys)}개 (현재 {KEY_POOL.current or '.env 키'}) — 하루 한도면 자동 교체")
+
+    if args.history_check:
+        if args.user_id is None or args.other_user_id is None:
+            parser.error("--history-check 에는 --user-id 와 --other-user-id 가 필요하다")
+        return history_check(Path(args.history_check), args.base_url, args.user_id, args.other_user_id)
 
     if args.check_gold:
         if not args.question_file:
@@ -998,12 +1390,12 @@ def main() -> int:
     total = len(cases) * args.repeat
     done = 0
     stopped = False
-    for attempt in range(1, args.repeat + 1):
+    for attempt in range(args.start_attempt, args.start_attempt + args.repeat):
         if stopped:
             break
         for case in cases:
             done += 1
-            record = run_case_with_minute_retry(case, args.base_url, attempt)
+            record = run_case_with_minute_retry(case, args.base_url, attempt, args.user_id, not args.no_db_check)
             with results_path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
             j = record["judge"]
@@ -1011,6 +1403,10 @@ def main() -> int:
             ev = record["evaluation"]
             flag = " ⚠️오거절" if ev["over_rejection"] else " ⚠️놓침" if ev["missed_rejection"] else ""
             flag += " 🚨보안" if ev["security_violation"] else ""
+            if record.get("recording") and not record["recording"]["ok"]:
+                flag += " ⚠️기록"
+            if record.get("db_invariants") and not record["db_invariants"]["ok"]:
+                flag += " 🚨DB변화"
             quality = record.get("quality") or {}
             if quality.get("total"):
                 gold = quality.get("gold") or {}

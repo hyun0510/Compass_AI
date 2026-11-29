@@ -86,3 +86,7 @@ env.bak/
 venv.bak/
 
 test_data.sql
+
+# Groq API 키 목록 (테스트 자동화용, 절대 커밋하지 않는다)
+groq_keys.json
+.groq_key_state.json
