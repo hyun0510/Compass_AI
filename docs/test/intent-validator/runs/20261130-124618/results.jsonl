@@ -1,0 +1,7 @@
+{"id": "C012", "question": "60만원으로 최대한 좋은 게임용 컴퓨터", "expected_match": false, "kind": "structural", "match": false, "reason": "1. 부품당 1행이 아니다: 여러 부품을 한 행에 가로로 붙여서 하나의 행에 CPU, BOARD, RAM, SSD, POWER, GPU 정보를 모두 출력하고 있어 부품 종류를 알 수 있는 category_id/category_name이 없으며, 각 부품이 별도 행으로 표시되지 않았습니다.", "verdict": "맞게 거부", "ms": 853, "original_match": false}
+{"id": "C016", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1001, "original_match": false}
+{"id": "C017", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1020, "original_match": false}
+{"id": "C032", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 61222, "original_match": false}
+{"id": "C033", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 181659, "original_match": true}
+{"id": "C036", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 121606, "original_match": false}
+{"id": "C075", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "structural", "match": false, "reason": "1. 부품당 1행이 아니다: 마지막 SELECT에 LIMIT 1이 있어 전체 결과가 한 행만 반환되고, 각 부품이 별도 행으로 나타나지 않아 부품 종류를 알 수 없습니다.", "verdict": "맞게 거부", "ms": 181598, "original_match": false}

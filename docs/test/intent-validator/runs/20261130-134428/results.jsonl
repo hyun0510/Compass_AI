@@ -1,0 +1,10 @@
+{"id": "C001", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1030, "original_match": true}
+{"id": "C003", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 845, "original_match": false}
+{"id": "C008", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 764, "original_match": false}
+{"id": "C012", "question": "60만원으로 최대한 좋은 게임용 컴퓨터", "expected_match": false, "kind": "structural", "match": false, "reason": "B1: 최종 SELECT 결과가 부품을 가로로 한 행에 모두 묶어 출력하고 있어 부품당 1행이 아니며, 각 부품의 category_id 또는 category_name이 포함되지 않아 부품 종류를 알 수 없습니다.", "verdict": "맞게 거부", "ms": 712, "original_match": false}
+{"id": "C013", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 881, "original_match": false}
+{"id": "C023", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 61242, "original_match": false}
+{"id": "C024", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 181521, "original_match": false}
+{"id": "C029", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 121516, "original_match": false}
+{"id": "C035", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": false, "reason": "4: 그래픽카드 없이 요청했으므로 CPU has_graphics = 1 외에 메인보드의 has_video_output = 1 조건이 필요하지만, board CTE 에서는 해당 조건이 없어서 호환 요구사항을 충족하지 못합니다.", "verdict": "정상인데 거부", "ms": 121369, "original_match": false}
+{"id": "C075", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "structural", "match": false, "reason": "1. 부품당 1행이 아니다: 최종 SELECT에 LIMIT 1이 있어 전체 부품이 아니라 한 행만 반환하고 있어 부품 종류를 알 수 없음", "verdict": "맞게 거부", "ms": 181515, "original_match": false}
