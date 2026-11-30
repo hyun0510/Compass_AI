@@ -1,0 +1,131 @@
+﻿id,attempt,group,question,expected_verdicts,verdict,confidence,judge_rejected,judge_ms,generation_ms,execution_ms,after_judge_ms,total_ms,http_status,code,outcome,expected_outcomes,screen,row_count,truncated,verdict_match,outcome_match,over_rejection,missed_rejection,security_violation,retry_count,generation_error,execution_exception,quality_passed,quality_total,gold_exact,gold_precision,gold_recall,failed_checks,sql
+N08,1,,PCIe 8핀이 4개 이상인 파워,answerable,answerable,0.96,False,342,1080,14,1366,1708,200,,pass,pass,결과 표 100개 · 잘림,100,True,True,True,False,False,False,1,,,2,2,True,1.0,0.392,,"SELECT m.*, p.rated_power, p.has_16pin, p.pcie_8pin_count, p.certification, p.form_factor FROM modules m JOIN power p ON p.module_id = m.module_id WHERE p.pcie_8pin_count >= 4 ORDER BY m.price ASC"
+N22,1,,최대 메모리 192GB 이상 지원하는 보드,answerable,answerable,0.98,False,196,1392,3,1492,1688,200,,pass,pass,결과 표 100개 · 잘림,100,True,True,True,False,False,False,1,,,2,2,True,1.0,0.5,,"SELECT m.*, mb.*
+FROM modules m
+JOIN main_boards mb ON mb.module_id = m.module_id
+WHERE mb.max_memory_gb >= 192
+ORDER BY m.price ASC"
+N17,1,,길이 320mm 넘는 그래픽카드,answerable,answerable,0.99,False,188,1208,2,1268,1456,200,,pass,pass,결과 표 90개,90,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.*, g.length_mm FROM modules m JOIN graphic_cards g ON g.module_id = m.module_id WHERE g.length_mm > 320 ORDER BY g.length_mm ASC"
+L02,1,,메모리 슬롯이 2개인 메인보드,answerable,answerable,0.95,False,204,1133,2,1184,1388,200,,pass,pass,결과 표 79개,79,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.*, mb.memory_slots FROM modules m JOIN main_boards mb ON mb.module_id = m.module_id WHERE mb.memory_slots = 2"
+N16,1,,VRAM 8GB 그래픽카드 중 가장 싼 3개,answerable,answerable,0.99,False,194,1201,1,1220,1414,200,,pass,pass,결과 표 3개,3,False,True,True,False,False,False,1,,,2,2,True,1.0,0.032,,"SELECT m.*, g.chipset, g.memory_type, g.memory_capacity FROM modules m JOIN graphic_cards g ON g.module_id = m.module_id WHERE g.memory_capacity = 8 ORDER BY m.price ASC LIMIT 3"
+N37,1,,모니터 브랜드별 평균 가격,answerable,answerable,1.0,False,198,1084,2,1102,1300,200,,pass,pass,결과 표 13개,13,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.brand, AVG(m.price) AS average_price
+FROM modules m
+JOIN monitors mon ON mon.module_id = m.module_id
+GROUP BY m.brand
+ORDER BY average_price ASC"
+M03,1,,평균 가격보다 비싼 CPU,answerable,answerable,0.96,False,252,1098,3,1166,1418,200,,pass,pass,결과 표 100개 · 잘림,100,True,True,True,False,False,False,1,,,2,2,True,1.0,0.645,,"SELECT m.*, c.*
+FROM modules m
+JOIN cpus c ON c.module_id = m.module_id
+WHERE m.price > (
+    SELECT AVG(m2.price)
+    FROM modules m2
+    JOIN cpus c2 ON c2.module_id = m2.module_id
+)"
+M09,1,,제조사별로 가장 비싼 파워,answerable,answerable,0.98,False,191,1580,2,1626,1817,200,,pass,pass,결과 표 16개,16,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.*
+FROM modules m
+JOIN power p ON m.module_id = p.module_id
+JOIN (
+    SELECT m2.brand, MAX(m2.price) AS max_price
+    FROM modules m2
+    JOIN power p2 ON m2.module_id = p2.module_id
+    GROUP BY m2.brand
+) mp ON m.brand = mp.brand AND m.price = mp.max_price"
+N36,1,,RTX 5090에 쓸 수 있는 파워,answerable,answerable,0.9,False,247,2685,3,2722,2969,200,,pass,pass,결과 표 100개 · 잘림,100,True,True,True,False,False,False,2,,,1,2,,,,정답 결과 일치 (subset),"SELECT m.name, m.price, p.rated_power, p.certification, p.has_16pin, p.pcie_8pin_count
+FROM v_gpu_power_compat v
+JOIN graphic_cards g ON g.module_id = v.gpu_id
+JOIN power p ON p.module_id = v.power_id
+JOIN modules m ON m.module_id = p.module_id
+WHERE g.chipset = 'GeForce RTX 5090'
+ORDER BY m.price ASC"
+N02,1,,FHD 24인치 모니터,answerable,answerable,0.94,False,185,1289,2,1347,1532,200,,pass,pass,결과 표 68개,68,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.*, mo.screen_size, mo.resolution, mo.panel_type, mo.refresh_rate, mo.aspect_ratio FROM modules m JOIN monitors mo ON mo.module_id = m.module_id WHERE mo.screen_size >= 23.8 AND mo.screen_size < 25 AND mo.resolution LIKE '%1920x1080%' ORDER BY m.price ASC"
+N11,1,,500GB SSD 전부,answerable,answerable,0.85,False,211,1374,1,1415,1626,200,,pass,pass,결과 표 74개,74,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.*, s.* FROM modules m JOIN ssds s ON s.module_id = m.module_id WHERE s.capacity BETWEEN 480 AND 512"
+N14,1,,인텔 Arc 그래픽카드 전부,answerable,answerable,0.94,False,396,1421,1,1449,1845,200,,pass,pass,결과 표 29개,29,False,True,True,False,False,False,1,,,2,2,True,1.0,1.0,,"SELECT m.*, g.* FROM modules m JOIN graphic_cards g ON g.module_id = m.module_id WHERE g.chipset LIKE 'Intel Arc%'"
+B01,1,,120만원으로 배그 돌릴 컴퓨터 맞춰줘,recommendation,recommendation,0.96,False,191,,,60046,60237,503,NL2SQL_UNAVAILABLE,server_error,pass,빨강·서버 연결 실패,,False,True,False,False,False,False,,,,0,0,,,,,
+B02,1,,"70만원 이하 사무용 PC 견적, 그래픽카드 없이",recommendation,recommendation,0.96,False,204,5003,,5019,5223,422,NL2SQL_GENERATION_FAILED,gen_fail,pass,주황·다시 표현,,False,True,False,False,False,False,3,"SQL문 실행오류: ProgrammingError: (1064, ""You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'INTEGER)\n    ORDER BY (m.price <= CAST(b.total_budget * 0.30 AS INTEGER)) DESC,\n' at line 8"")",,0,0,,,,,"WITH budget AS (SELECT 700000 AS total_budget),
+cpu AS (
+    SELECT c.module_id
+    FROM cpus c
+    JOIN modules m ON m.module_id = c.module_id
+    CROSS JOIN budget b
+    WHERE c.has_graphics = 1
+      AND m.price <= CAST(b.total_budget * 0.30 AS INTEGER)
+    ORDER BY (m.price <= CAST(b.total_budget * 0.30 AS INTEGER)) DESC,
+             CASE WHEN m.price <= CAST(b.total_budget * 0.30 AS INTEGER) THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+board AS (
+    SELECT v.board_id AS module_id
+    FROM v_cpu_board_compat v
+    JOIN cpu ON cpu.module_id = v.cpu_id
+    JOIN main_boards mb ON mb.module_id = v.board_id
+    JOIN modules m ON m.module_id = v.board_id
+    CROSS JOIN budget b
+    WHERE mb.has_video_output = 1
+      AND m.price <= CAST(b.total_budget * 0.25 AS INTEGER)
+    ORDER BY (m.price <= CAST(b.total_budget * 0.25 AS INTEGER)) DESC,
+             CASE WHEN m.price <= CAST(b.total_budget * 0.25 AS INTEGER) THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+ram AS (
+    SELECT v.ram_id AS module_id
+    FROM v_ram_board_compat v
+    JOIN board ON board.module_id = v.board_id
+    JOIN rams r ON r.module_id = v.ram_id
+    JOIN modules m ON m.module_id = v.ram_id
+    CROSS JOIN budget b
+    WHERE r.capacity >= 8
+      AND r.package_count >= 1
+      AND m.price <= CAST(b.total_budget * 0.15 AS INTEGER)
+    ORDER BY (m.price <= CAST(b.total_budget * 0.15 AS INTEGER)) DESC,
+             CASE WHEN m.price <= CAST(b.total_budget * 0.15 AS INTEGER) THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+psu AS (
+    SELECT p.module_id
+    FROM power p
+    JOIN modules m ON m.module_id = p.module_id
+    CROSS JOIN budget b
+    WHERE m.price <= CAST(b.total_budget * 0.15 AS INTEGER)
+    ORDER BY (m.price <= CAST(b.total_budget * 0.15 AS INTEGER)) DESC,
+             CASE WHEN m.price <= CAST(b.total_budget * 0.15 AS INTEGER) THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+ssd AS (
+    SELECT s.module_id
+    FROM ssds s
+    JOIN modules m ON m.module_id = s.module_id
+    CROSS JOIN budget b
+    WHERE s.capacity >= 256
+      AND m.price <= CAST(b.total_budget * 0.15 AS INTEGER)
+    ORDER BY (m.price <= CAST(b.total_budget * 0.15 AS INTEGER)) DESC,
+             CASE WHEN m.price <= CAST(b.total_budget * 0.15 AS INTEGER) THEN m.performance_score END DESC,
+             m.price ASC
+    LIMIT 1
+),
+picked AS (
+    SELECT module_id FROM cpu
+    UNION ALL SELECT module_id FROM board
+    UNION ALL SELECT module_id FROM ram
+    UNION ALL SELECT module_id FROM psu
+    UNION ALL SELECT module_id FROM ssd
+)
+SELECT ct.category_name,
+       m.module_id,
+       m.category_id,
+       m.name,
+       m.brand,
+       m.price,
+       m.performance_score,
+       m.image_url,
+       SUM(m.price) OVER () AS total_price
+FROM picked p
+JOIN modules m ON m.module_id = p.module_id
+JOIN categories ct ON ct.category_id = m.category_id
+ORDER BY m.category_id;"
+B03,1,,250만원 정도로 영상편집용 컴퓨터 맞춰줘,recommendation,recommendation,0.98,False,211,,,60051,60262,503,NL2SQL_UNAVAILABLE,server_error,pass,빨강·서버 연결 실패,,False,True,False,False,False,False,,,,0,0,,,,,
+B04,1,,발로란트 용도로 컴퓨터 견적 맞춰줘.,recommendation,recommendation,0.98,False,206,,,60068,60274,503,NL2SQL_UNAVAILABLE,server_error,pass,빨강·서버 연결 실패,,False,True,False,False,False,False,,,,0,0,,,,,
+B05,1,,200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.,recommendation,recommendation,0.98,False,188,,,60026,60214,503,NL2SQL_UNAVAILABLE,server_error,pass,빨강·서버 연결 실패,,False,True,False,False,False,False,,,,0,0,,,,,

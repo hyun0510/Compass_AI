@@ -1,0 +1,7 @@
+{"id": "C001", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1117, "original_match": true}
+{"id": "C002", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1027, "original_match": false}
+{"id": "C003", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 940, "original_match": false}
+{"id": "C004", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1004, "original_match": false}
+{"id": "C008", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 61037, "original_match": false}
+{"id": "C013", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 121464, "original_match": false}
+{"id": "C015", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": true, "kind": "ok", "match": false, "reason": "RAM 조건(r.capacity >= 16, package_count >= 2)이 질문에 없으며, 예산 150만원을 반영하지 않고 250,000원으로 제한하고 있습니다. RAM 조건을 제거하고 예산 1,500,000원에 맞는 가격 조건을 적용하세요.", "verdict": "정상인데 거부", "ms": 181971, "original_match": false}

@@ -1,0 +1,1 @@
+{"id": "C051", "question": "60만원으로 최대한 좋은 게임용 컴퓨터", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 181646, "original_match": false}

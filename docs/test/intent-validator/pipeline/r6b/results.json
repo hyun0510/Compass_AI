@@ -1,0 +1,99 @@
+[
+ {
+  "id": "P1",
+  "body": {
+   "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘"
+  },
+  "status": 200,
+  "ms": 3892,
+  "rowCount": 6,
+  "cats": [
+   "CPU",
+   "MAINBOARD",
+   "RAM",
+   "GPU",
+   "POWER",
+   "SSD"
+  ],
+  "total": 841000,
+  "sql": "WITH\ncpu AS (\n    SELECT c.module_id\n    FROM cpus c\n    JOIN modules m ON m.module_id = c.module_id\n    WHERE c.cores >= 4\n    ORDER BY (m.price <= 250000) DESC,\n             CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n             m.price ASC\n    LIMIT 1\n),\nboard AS (\n    SELECT v.board_id AS module_id\n    FROM v_cpu_board_compat v\n    JOIN cpu ON cpu.module_id = v.cpu_id\n    JOIN modules m ON m.module_id = v.board_id\n    WHERE m.price <= 150000\n    ORDER BY (m.price <= 150000) DESC,\n             CASE WHEN m.price <= 150000 THEN m.performance_score END DESC,\n             m.price ASC\n    LIMIT 1\n),\nram AS (\n    SELECT v.ram_id AS module_id\n    FROM v_ram_board_compat v\n    JOIN board ON board.module_id = v.board_id\n    JOIN rams r ON r.module_id = v.ram_id\n    JOIN modules m ON m.module_id = v.ram_id\n    WHERE r.capacity >= 16\n      AND r.package_count >= 2\n      AND m.price <= 150000\n    ORDER BY (m.price <= 150000) DESC,\n             CASE WHEN m.price <= 150000 THEN m.performance_score END DESC,\n             m.price ASC\n    LIMIT 1\n),\ngpu AS (\n    SELECT g.module_id\n    FROM graphic_cards g\n    JOIN modules m ON m.module_id = g.module_id\n    WHERE g.memory_capacity >= 3\n      AND m.price <= 300000\n    ORDER BY (m.price <= 300000) DESC,\n             CASE WHEN m.price <= 300000 THEN m.performance_score END DESC,\n             m.price ASC\n    LIMIT 1\n),\npsu AS (\n    SELECT v.power_id AS module_id\n    FROM v_gpu_power_compat v\n    JOIN gpu ON gpu.module_id = v.gpu_id\n    JOIN modules m ON m.module_id = v.power_id\n    WHERE m.price <= 150000\n    ORDER BY (m.price <= 150000) DESC,\n             CASE WHEN m.price <= 150000 THEN m.performance_score END DESC,\n             m.price ASC\n    LIMIT 1\n),\nssd AS (\n    SELECT s.module_id\n    FROM ssds s\n    JOIN modules m ON m.module_id = s.module_id\n    WHERE s.capacity >= 30\n      AND m.price <= 100000\n    ORDER BY (m.price <= 100000) DESC,\n             CASE WHEN m.price <= 100000 THEN m.performance_score END DESC,\n             m.price ASC\n    LIMIT 1\n),\npicked AS (\n    SELECT module_id FROM cpu\n    UNION ALL SELECT module_id FROM board\n    UNION ALL SELECT module_id FROM ram\n    UNION ALL SELECT module_id FROM gpu\n    UNION ALL SELECT module_id FROM psu\n    UNION ALL SELECT module_id FROM ssd\n)\nSELECT ct.category_name,\n       m.module_id,\n       m.category_id,\n       m.name,\n       m.brand,\n       m.price,\n       m.performance_score,\n       m.image_url,\n       SUM(m.price) OVER () AS total_price\nFROM picked p\nJOIN modules m ON m.module_id = p.module_id\nJOIN categories ct ON ct.category_id = m.category_id\nORDER BY m.category_id"
+ },
+ {
+  "id": "P2",
+  "body": {
+   "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이"
+  },
+  "status": 200,
+  "ms": 2798,
+  "rowCount": 5,
+  "cats": [
+   "CPU",
+   "MAINBOARD",
+   "RAM",
+   "POWER",
+   "SSD"
+  ],
+  "total": 539000,
+  "sql": "WITH cpu AS (\n  SELECT c.module_id\n  FROM cpus c\n  JOIN modules m ON m.module_id = c.module_id\n  WHERE c.has_graphics = 1\n    AND m.price <= 250000\n  ORDER BY (m.price <= 250000) DESC,\n           CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\nboard AS (\n  SELECT v.board_id AS module_id\n  FROM v_cpu_board_compat v\n  JOIN cpu ON cpu.module_id = v.cpu_id\n  JOIN main_boards mb ON mb.module_id = v.board_id\n  JOIN modules m ON m.module_id = v.board_id\n  WHERE mb.has_video_output = 1\n    AND m.price <= 140000\n  ORDER BY (m.price <= 140000) DESC,\n           CASE WHEN m.price <= 140000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\nram AS (\n  SELECT v.ram_id AS module_id\n  FROM v_ram_board_compat v\n  JOIN board ON board.module_id = v.board_id\n  JOIN rams r ON r.module_id = v.ram_id\n  JOIN modules m ON m.module_id = v.ram_id\n  WHERE r.capacity >= 8\n    AND r.package_count >= 1\n    AND m.price <= 140000\n  ORDER BY (m.price <= 140000) DESC,\n           CASE WHEN m.price <= 140000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\npsu AS (\n  SELECT p.module_id\n  FROM power p\n  JOIN modules m ON m.module_id = p.module_id\n  WHERE m.price <= 70000\n  ORDER BY (m.price <= 70000) DESC,\n           CASE WHEN m.price <= 70000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\nssd AS (\n  SELECT s.module_id\n  FROM ssds s\n  JOIN modules m ON m.module_id = s.module_id\n  WHERE s.capacity >= 256\n    AND m.price <= 100000\n  ORDER BY (m.price <= 100000) DESC,\n           CASE WHEN m.price <= 100000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\npicked AS (\n  SELECT module_id FROM cpu\n  UNION ALL SELECT module_id FROM board\n  UNION ALL SELECT module_id FROM ram\n  UNION ALL SELECT module_id FROM psu\n  UNION ALL SELECT module_id FROM ssd\n)\nSELECT ct.category_name,\n       m.module_id,\n       m.category_id,\n       m.name,\n       m.brand,\n       m.price,\n       m.performance_score,\n       m.image_url,\n       SUM(m.price) OVER () AS total_price\nFROM picked p\nJOIN modules m ON m.module_id = p.module_id\nJOIN categories ct ON ct.category_id = m.category_id\nORDER BY m.category_id"
+ },
+ {
+  "id": "P3",
+  "body": {
+   "question": "AM5 기반으로 150만원 견적 짜줘"
+  },
+  "status": 200,
+  "ms": 2645,
+  "rowCount": 6,
+  "cats": [
+   "CPU",
+   "MAINBOARD",
+   "RAM",
+   "GPU",
+   "POWER",
+   "SSD"
+  ],
+  "total": 1139000,
+  "sql": "WITH\ncpu AS (\n    SELECT c.module_id\n    FROM cpus c\n    JOIN modules m ON m.module_id = c.module_id\n    WHERE c.socket = 'AM5'\n    ORDER BY (m.price <= 250000) DESC,\n             CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n             m.price ASC\n    LIMIT 1\n),\nboard AS (\n    SELECT v.board_id AS module_id\n    FROM v_cpu_board_compat v\n    JOIN cpu ON cpu.module_id = v.cpu_id\n    JOIN modules m ON m.module_id = v.board_id\n    LEFT JOIN v_cpu_board_warnings w ON w.cpu_id = v.cpu_id AND w.board_id = v.board_id\n    ORDER BY (m.price <= 250000) DESC,\n             CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n             m.price ASC\n    LIMIT 1\n),\nram AS (\n    SELECT v.ram_id AS module_id\n    FROM v_ram_board_compat v\n    JOIN board ON board.module_id = v.board_id\n    JOIN rams r ON r.module_id = v.ram_id\n    JOIN modules m ON m.module_id = v.ram_id\n    ORDER BY (m.price <= 250000) DESC,\n             CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n             m.price ASC\n    LIMIT 1\n),\ngpu AS (\n    SELECT g.module_id\n    FROM graphic_cards g\n    JOIN modules m ON m.module_id = g.module_id\n    ORDER BY (m.price <= 250000) DESC,\n             CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n             m.price ASC\n    LIMIT 1\n),\npsu AS (\n    SELECT v.power_id AS module_id\n    FROM v_gpu_power_compat v\n    JOIN gpu ON gpu.module_id = v.gpu_id\n    JOIN modules m ON m.module_id = v.power_id\n    ORDER BY (m.price <= 250000) DESC,\n             CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n             m.price ASC\n    LIMIT 1\n),\nssd AS (\n    SELECT s.module_id\n    FROM ssds s\n    JOIN modules m ON m.module_id = s.module_id\n    ORDER BY (m.price <= 250000) DESC,\n             CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n             m.price ASC\n    LIMIT 1\n),\npicked AS (\n    SELECT module_id FROM cpu\n    UNION ALL SELECT module_id FROM board\n    UNION ALL SELECT module_id FROM ram\n    UNION ALL SELECT module_id FROM gpu\n    UNION ALL SELECT module_id FROM psu\n    UNION ALL SELECT module_id FROM ssd\n)\nSELECT ct.category_name, m.*, SUM(m.price) OVER () AS total_price\nFROM picked p\nJOIN modules m ON m.module_id = p.module_id\nJOIN categories ct ON ct.category_id = m.category_id\nORDER BY m.category_id"
+ },
+ {
+  "id": "P4",
+  "body": {
+   "question": "컴퓨터 견적 맞춰줘",
+   "programs": [
+    "발로란트"
+   ]
+  },
+  "status": 200,
+  "ms": 2410,
+  "rowCount": 6,
+  "cats": [
+   "CPU",
+   "MAINBOARD",
+   "RAM",
+   "GPU",
+   "POWER",
+   "SSD"
+  ],
+  "total": 519000,
+  "sql": "WITH cpu AS (\n    SELECT c.module_id\n    FROM cpus c\n    JOIN modules m ON m.module_id = c.module_id\n    WHERE c.cores >= 2\n    ORDER BY m.price ASC\n    LIMIT 1\n),\nboard AS (\n    SELECT v.board_id AS module_id\n    FROM v_cpu_board_compat v\n    JOIN cpu ON cpu.module_id = v.cpu_id\n    JOIN modules m ON m.module_id = v.board_id\n    ORDER BY m.price ASC\n    LIMIT 1\n),\nram AS (\n    SELECT v.ram_id AS module_id\n    FROM v_ram_board_compat v\n    JOIN board ON board.module_id = v.board_id\n    JOIN rams r ON r.module_id = v.ram_id\n    JOIN modules m ON m.module_id = v.ram_id\n    WHERE r.capacity >= 4\n    ORDER BY m.price ASC\n    LIMIT 1\n),\ngpu AS (\n    SELECT g.module_id\n    FROM graphic_cards g\n    JOIN modules m ON m.module_id = g.module_id\n    WHERE g.memory_capacity >= 1\n    ORDER BY m.price ASC\n    LIMIT 1\n),\npsu AS (\n    SELECT v.power_id AS module_id\n    FROM v_gpu_power_compat v\n    JOIN gpu ON gpu.module_id = v.gpu_id\n    JOIN modules m ON m.module_id = v.power_id\n    ORDER BY m.price ASC\n    LIMIT 1\n),\nssd AS (\n    SELECT s.module_id\n    FROM ssds s\n    JOIN modules m ON m.module_id = s.module_id\n    ORDER BY m.price ASC\n    LIMIT 1\n),\npicked AS (\n    SELECT module_id FROM cpu\n    UNION ALL SELECT module_id FROM board\n    UNION ALL SELECT module_id FROM ram\n    UNION ALL SELECT module_id FROM gpu\n    UNION ALL SELECT module_id FROM psu\n    UNION ALL SELECT module_id FROM ssd\n)\nSELECT ct.category_name,\n       m.*,\n       SUM(m.price) OVER () AS total_price\nFROM picked p\nJOIN modules m ON m.module_id = p.module_id\nJOIN categories ct ON ct.category_id = m.category_id\nORDER BY m.category_id"
+ },
+ {
+  "id": "P5",
+  "body": {
+   "question": "리그 오브 레전드 용도로 100만원~150만원 예산의 컴퓨터 견적 맞춰줘."
+  },
+  "status": 200,
+  "ms": 2992,
+  "rowCount": 6,
+  "cats": [
+   "CPU",
+   "MAINBOARD",
+   "RAM",
+   "GPU",
+   "POWER",
+   "SSD"
+  ],
+  "total": 1108000,
+  "sql": "WITH cpu AS (\n  SELECT c.module_id\n  FROM cpus c\n  JOIN modules m ON m.module_id = c.module_id\n  WHERE c.cores >= 4\n  ORDER BY (m.price <= 300000) DESC,\n           CASE WHEN m.price <= 300000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\nboard AS (\n  SELECT v.board_id AS module_id\n  FROM v_cpu_board_compat v\n  JOIN cpu ON cpu.module_id = v.cpu_id\n  JOIN modules m ON m.module_id = v.board_id\n  ORDER BY (m.price <= 200000) DESC,\n           CASE WHEN m.price <= 200000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\nram AS (\n  SELECT v.ram_id AS module_id\n  FROM v_ram_board_compat v\n  JOIN board ON board.module_id = v.board_id\n  JOIN rams r ON r.module_id = v.ram_id\n  JOIN modules m ON m.module_id = v.ram_id\n  WHERE r.capacity >= 16\n  ORDER BY (m.price <= 200000) DESC,\n           CASE WHEN m.price <= 200000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\ngpu AS (\n  SELECT g.module_id\n  FROM graphic_cards g\n  JOIN modules m ON m.module_id = g.module_id\n  WHERE g.memory_capacity >= 4\n  ORDER BY (m.price <= 400000) DESC,\n           CASE WHEN m.price <= 400000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\npsu AS (\n  SELECT v.power_id AS module_id\n  FROM v_gpu_power_compat v\n  JOIN gpu ON gpu.module_id = v.gpu_id\n  JOIN modules m ON m.module_id = v.power_id\n  ORDER BY (m.price <= 150000) DESC,\n           CASE WHEN m.price <= 150000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\nssd AS (\n  SELECT s.module_id\n  FROM ssds s\n  JOIN modules m ON m.module_id = s.module_id\n  WHERE s.capacity >= 256\n  ORDER BY (m.price <= 250000) DESC,\n           CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\npicked AS (\n  SELECT module_id FROM cpu\n  UNION ALL SELECT module_id FROM board\n  UNION ALL SELECT module_id FROM ram\n  UNION ALL SELECT module_id FROM gpu\n  UNION ALL SELECT module_id FROM psu\n  UNION ALL SELECT module_id FROM ssd\n)\nSELECT ct.category_name,\n       m.module_id,\n       m.category_id,\n       m.name,\n       m.brand,\n       m.price,\n       m.performance_score,\n       m.image_url,\n       SUM(m.price) OVER () AS total_price\nFROM picked p\nJOIN modules m ON m.module_id = p.module_id\nJOIN categories ct ON ct.category_id = m.category_id\nORDER BY m.category_id"
+ }
+]
