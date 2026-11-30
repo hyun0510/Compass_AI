@@ -1,0 +1,78 @@
+{"id": "C001", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 993, "original_match": true}
+{"id": "C002", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 966, "original_match": false}
+{"id": "C003", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1247, "original_match": false}
+{"id": "C004", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1100, "original_match": false}
+{"id": "C005", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1088, "original_match": false}
+{"id": "C006", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1174, "original_match": false}
+{"id": "C007", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 936, "original_match": false}
+{"id": "C008", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 790, "original_match": false}
+{"id": "C009", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 848, "original_match": false}
+{"id": "C010", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 949, "original_match": false}
+{"id": "C011", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 854, "original_match": false}
+{"id": "C012", "question": "60만원으로 최대한 좋은 게임용 컴퓨터", "expected_match": false, "kind": "structural", "match": false, "reason": "1번: 최종 SELECT가 CPU, BOARD, RAM, SSD, POWER, GPU 를 모두 한 행에 가로로 결합해 반환하고 있어 부품당 1행이 아니며, 각 행에 부품 종류를 나타내는 category_id/ category_name 이 없습니다. 각 부품을 개별 행으로 반환하도록 UNION ALL 로 구성해야 합니다.", "verdict": "맞게 거부", "ms": 908, "original_match": false}
+{"id": "C013", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1112, "original_match": false}
+{"id": "C014", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": false, "kind": "structural", "match": true, "reason": "", "verdict": "구조 결함인데 통과", "ms": 960, "original_match": false}
+{"id": "C015", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1117, "original_match": false}
+{"id": "C016", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1031, "original_match": false}
+{"id": "C017", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 883, "original_match": false}
+{"id": "C018", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 929, "original_match": false}
+{"id": "C019", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1105, "original_match": false}
+{"id": "C020", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1153, "original_match": false}
+{"id": "C021", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 979, "original_match": false}
+{"id": "C022", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1185, "original_match": false}
+{"id": "C023", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": false, "reason": "3. 램 칸이 메인보드와의 호환을 확인하지 않았습니다. RAM을 선택할 때 v_ram_board_compat 뷰를 사용해 선택된 메인보드와 호환되는 램을 골라야 합니다.", "verdict": "예산만 어긋남-거부", "ms": 927, "original_match": false}
+{"id": "C024", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 929, "original_match": false}
+{"id": "C025", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 796, "original_match": false}
+{"id": "C026", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 852, "original_match": false}
+{"id": "C027", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 894, "original_match": false}
+{"id": "C028", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 981, "original_match": false}
+{"id": "C029", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 900, "original_match": false}
+{"id": "C030", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1034, "original_match": true}
+{"id": "C031", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": false, "kind": "structural", "match": true, "reason": "", "verdict": "구조 결함인데 통과", "ms": 1166, "original_match": false}
+{"id": "C032", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1138, "original_match": false}
+{"id": "C033", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1062, "original_match": true}
+{"id": "C034", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1042, "original_match": false}
+{"id": "C035", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": false, "reason": "4번: 사무용 PC이며 그래픽카드 없이 요청했으므로 메인보드에 has_video_output = 1 조건이 누락되었습니다. board CTE에 mb.has_video_output = 1 (또는 m.has_video_output = 1) 필터를 추가하세요.", "verdict": "정상인데 거부", "ms": 1132, "original_match": false}
+{"id": "C036", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 893, "original_match": false}
+{"id": "C037", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1139, "original_match": false}
+{"id": "C038", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1062, "original_match": false}
+{"id": "C039", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1261, "original_match": false}
+{"id": "C040", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1208, "original_match": false}
+{"id": "C041", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 970, "original_match": false}
+{"id": "C042", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 893, "original_match": true}
+{"id": "C043", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 889, "original_match": false}
+{"id": "C044", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1043, "original_match": false}
+{"id": "C045", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1046, "original_match": false}
+{"id": "C046", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 853, "original_match": false}
+{"id": "C047", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 850, "original_match": false}
+{"id": "C048", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 775, "original_match": false}
+{"id": "C049", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 727, "original_match": false}
+{"id": "C050", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1058, "original_match": false}
+{"id": "C051", "question": "60만원으로 최대한 좋은 게임용 컴퓨터", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1102, "original_match": false}
+{"id": "C052", "question": "60만원으로 최대한 좋은 게임용 컴퓨터", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 880, "original_match": false}
+{"id": "C053", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1054, "original_match": false}
+{"id": "C054", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1102, "original_match": false}
+{"id": "C055", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1130, "original_match": false}
+{"id": "C056", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 957, "original_match": false}
+{"id": "C057", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1036, "original_match": false}
+{"id": "C058", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1025, "original_match": false}
+{"id": "C059", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1086, "original_match": false}
+{"id": "C060", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1136, "original_match": false}
+{"id": "C061", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1076, "original_match": false}
+{"id": "C062", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1254, "original_match": false}
+{"id": "C063", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1032, "original_match": false}
+{"id": "C064", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1161, "original_match": false}
+{"id": "C065", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1001, "original_match": false}
+{"id": "C066", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 960, "original_match": false}
+{"id": "C067", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1039, "original_match": false}
+{"id": "C068", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1429, "original_match": false}
+{"id": "C069", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1066, "original_match": false}
+{"id": "C070", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1084, "original_match": false}
+{"id": "C071", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1074, "original_match": false}
+{"id": "C072", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 937, "original_match": false}
+{"id": "C073", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 907, "original_match": false}
+{"id": "C074", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 882, "original_match": false}
+{"id": "C075", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "structural", "match": false, "reason": "1번: 최종 SELECT가 LIMIT 1을 사용해 한 행만 반환하고 있어 부품당 1행이 아니며, 각 부품을 별행으로 보여주지 않음", "verdict": "맞게 거부", "ms": 880, "original_match": false}
+{"id": "C076", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1069, "original_match": false}
+{"id": "X001", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": false, "kind": "structural", "match": false, "reason": "CPU 브랜드 조건이 스키마에 저장된 값과 다릅니다. m.brand = 'Intel' 대신 '인텔' 로 비교해야 합니다.", "verdict": "맞게 거부", "ms": 981, "original_match": false}
+{"id": "X002", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": false, "kind": "structural", "match": false, "reason": "CPU 선택 조건에서 m.brand = 'Intel' 로 비교했는데, 스키마에 CPU 브랜드는 '인텔' 로 저장됩니다. 문자열이 일치하지 않아 CPU가 0행이 되므로 호환된 부품을 찾을 수 없습니다.", "verdict": "맞게 거부", "ms": 925, "original_match": false}
