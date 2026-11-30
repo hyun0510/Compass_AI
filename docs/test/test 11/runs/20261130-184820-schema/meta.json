@@ -1,0 +1,61 @@
+{
+  "question_file": "docs\\test\\test 11\\test_11_questions.json",
+  "started_at": "2026-11-30T18:48:20",
+  "base_url": "http://localhost:8080",
+  "args": {
+    "question_file": "docs/test/test 11/test_11_questions.json",
+    "only": null,
+    "repeat": 1,
+    "delay": 40.0,
+    "base_url": "http://localhost:8080",
+    "out": "docs/test/test 11/runs/20261130-184820-schema",
+    "report_only": null,
+    "skip_preflight": false,
+    "continue_on_rate_limit": false,
+    "drop_rate_limited": null,
+    "check_gold": false,
+    "user_id": 2,
+    "no_db_check": false,
+    "history_check": null,
+    "other_user_id": null,
+    "groq_keys": null,
+    "start_attempt": 1,
+    "wait_for_keys": false
+  },
+  "git": {
+    "branch": "test/intent-validator-loop",
+    "commit": "2d25df0 docs(test): 11차(최종) 계획 — L1 10 · L2 15 · L3 20 · 호환 5 · 보안 10, 보강 vs Simple, 사전 예측",
+    "dirty": [
+      "?? \"docs/\\352\\262\\260\\352\\263\\274\\353\\263\\264\\352\\263\\240\\354\\204\\234_\\354\\203\\230\\355\\224\\214(1).pdf\"",
+      "?? \"docs/\\352\\262\\260\\352\\263\\274\\353\\263\\264\\352\\263\\240\\354\\204\\234_\\354\\203\\230\\355\\224\\214(2).pdf\""
+    ]
+  },
+  "backend": {
+    "health": {
+      "groups": [
+        "liveness",
+        "readiness"
+      ],
+      "status": "UP"
+    },
+    "image_created": "2026-11-29T14:43:24.625267582Z",
+    "confidence_threshold_env": "0.65",
+    "typesafe_key_present": true,
+    "criteria_location_env": null
+  },
+  "nl2sql": {
+    "running": "true",
+    "image_created": "2026-11-30T08:21:36.603086997Z",
+    "llm_model": null,
+    "llm_provider": "cerebras (gpt-oss-120b)",
+    "prompt_mode": "schema"
+  },
+  "file_hashes": {
+    "judge-criteria.yml": "8791ddedb6fe",
+    "schema-summary.txt": "54c62bc24bcd",
+    "schema_docs.json": "e03b1ea93199",
+    "few_shot_examples.json": "71ff26a60d5d",
+    "chroma.sqlite3": "b5c755295e6c"
+  },
+  "finished_at": "2026-11-30T19:30:17"
+}
