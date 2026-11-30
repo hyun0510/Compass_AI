@@ -1,0 +1,6 @@
+{"id": "C055", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": false, "reason": "4. 질문에 '배그' 라는 프로그램이 명시됐지만, PUBG를 원활히 실행하기 위한 최소 사양(예: CPU 코어 수, RAM 용량, GPU VRAM 등) 조건이 SQL에 포함되지 않았습니다. 해당 최소 사양을 WHERE 절이나 정렬 기준에 반영해야 합니다.", "verdict": "정상인데 거부", "ms": 1083, "original_match": false}
+{"id": "C056", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1019, "original_match": false}
+{"id": "C057", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1265, "original_match": false}
+{"id": "C058", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 121461, "original_match": false}
+{"id": "C059", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 61342, "original_match": false}
+{"id": "C060", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 121422, "original_match": false}
