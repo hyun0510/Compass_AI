@@ -24,8 +24,10 @@ PC 견적이면 [A] 는 보지 말고 [B] 만 보세요. 특히 [A] 의 "질문�
    (아래 "확실하지 않으면 true" 보다 우선). 부품별 CTE 를 UNION ALL 로 모아 modules·categories 와 조인하면 정상입니다
 2. 부품 칸이 빠졌다: CPU, MAINBOARD, RAM, SSD, POWER, GPU 중 하나라도 없다
    (사무용·내장그래픽·"그래픽카드 없이" 요청이면 GPU 는 빠져도 된다)
-3. 호환을 무시했다: 메인보드를 고른 CPU 와 v_cpu_board_compat 로, 램을 고른 메인보드와 v_ram_board_compat 로,
-   파워를 고른 GPU 와 v_gpu_power_compat 로 잇지 않고 따로 골랐다
+3. 호환을 무시했다: 아래 세 칸을 하나씩 보세요. 하나라도 해당 뷰 없이 자기 테이블만으로 골랐으면 불일치다
+   - 메인보드 칸: v_cpu_board_compat 로 고른 CPU 와 이어졌는가
+   - 램 칸: v_ram_board_compat 로 고른 메인보드와 이어졌는가 (예: FROM rams r JOIN modules m ... 만으로 고르면 결함)
+   - 파워 칸: v_gpu_power_compat 로 고른 GPU 와 이어졌는가 (GPU 칸이 없는 견적이면 이 줄은 보지 않는다)
 4. 질문이 부품 사양을 글자로 직접 말했는데 빠졌다: 예) "AM5 기반" 인데 소켓 조건이 없다, "인텔 CPU로" 인데
    CPU 제조사 조건이 없다, "그래픽카드 없이" 인데 GPU 칸이 있다, "램 32GB 이상" 인데 램 용량 조건이 없다.
    "그래픽카드 없이" 이면 화면을 내장 그래픽으로 내야 하므로 CPU 의 has_graphics = 1 과 메인보드의
