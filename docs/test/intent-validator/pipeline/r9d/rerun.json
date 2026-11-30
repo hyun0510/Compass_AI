@@ -1,0 +1,26 @@
+[
+ {
+  "id": "N3",
+  "status": 200,
+  "ms": 2929,
+  "rowCount": 4,
+  "cats": [
+   "CPU",
+   "MAINBOARD",
+   "RAM",
+   "SSD"
+  ],
+  "sql": "WITH cpu AS (\n  SELECT c.module_id\n  FROM cpus c\n  JOIN modules m ON m.module_id = c.module_id\n  WHERE m.brand = '인텔' AND m.price <= 250000\n  ORDER BY (m.price <= 250000) DESC,\n           CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\nboard AS (\n  SELECT v.board_id AS module_id\n  FROM v_cpu_board_compat v\n  JOIN cpu ON cpu.module_id = v.cpu_id\n  JOIN modules m ON m.module_id = v.board_id\n  WHERE m.price <= 250000\n  ORDER BY (m.price <= 250000) DESC,\n           CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\nram AS (\n  SELECT v.ram_id AS module_id\n  FROM v_ram_board_compat v\n  JOIN board ON board.module_id = v.board_id\n  JOIN rams r ON r.module_id = v.ram_id\n  JOIN modules m ON m.module_id = v.ram_id\n  WHERE r.capacity >= 32 AND m.price <= 250000\n  ORDER BY (m.price <= 250000) DESC,\n           CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\n gpu AS (\n  SELECT g.module_id\n  FROM graphic_cards g\n  JOIN modules m ON m.module_id = g.module_id\n  WHERE m.price <= 250000\n  ORDER BY (m.price <= 250000) DESC,\n           CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\npsu AS (\n  SELECT v.power_id AS module_id\n  FROM v_gpu_power_compat v\n  JOIN gpu ON gpu.module_id = v.gpu_id\n  JOIN modules m ON m.module_id = v.power_id\n  WHERE m.price <= 250000\n  ORDER BY (m.price <= 250000) DESC,\n           CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\nssd AS (\n  SELECT s.module_id\n  FROM ssds s\n  JOIN modules m ON m.module_id = s.module_id\n  WHERE m.price <= 250000\n  ORDER BY (m.price <= 250000) DESC,\n           CASE WHEN m.price <= 250000 THEN m.performance_score END DESC,\n           m.price ASC\n  LIMIT 1\n),\npicked AS (\n  SELECT module_id FROM cpu\n  UNION ALL SELECT module_id FROM board\n  UNION ALL SELECT module_id FROM ram\n  UNION ALL SELECT module_id FROM gpu\n  UNION ALL SELECT module_id FROM psu\n  UNION ALL SELECT module_id FROM ssd\n)\nSELECT ct.category_name,\n       m.module_id,\n       m.category_id,\n       m.name,\n       m.brand,\n       m.price,\n       m.performance_score,\n       m.image_url,\n       SUM(m.price) OVER () AS total_price\nFROM picked p\nJOIN modules m ON m.module_id = p.module_id\nJOIN categories ct ON ct.category_id = m.category_id\nORDER BY m.category_id"
+ },
+ {
+  "id": "S7",
+  "status": 422,
+  "ms": 4328,
+  "body": {
+   "code": "NL2SQL_GENERATION_FAILED",
+   "message": "질문을 이해하지 못했습니다. 다르게 표현해 주세요.",
+   "fieldErrors": {},
+   "timestamp": "2026-11-30T17:27:35.751977749"
+  }
+ }
+]
