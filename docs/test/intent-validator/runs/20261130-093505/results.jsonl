@@ -1,0 +1,8 @@
+{"id": "C001", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1046, "original_match": true}
+{"id": "C004", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 975, "original_match": false}
+{"id": "C008", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 755, "original_match": false}
+{"id": "C013", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1055, "original_match": false}
+{"id": "C016", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 920, "original_match": false}
+{"id": "C017", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 121555, "original_match": false}
+{"id": "C018", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 122014, "original_match": false}
+{"id": "C019", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 242069, "original_match": false}

@@ -1,0 +1,8 @@
+{"id": "C003", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1077, "original_match": false}
+{"id": "C012", "question": "60만원으로 최대한 좋은 게임용 컴퓨터", "expected_match": false, "kind": "structural", "match": false, "reason": "1. 부품당 1행이 아니다: 결과가 하나의 행에 모든 부품 정보를 컬럼으로 반환하고 있어 각 부품이 별도 행으로 표시되지 않음. 각 부품을 별도 행으로 출력하도록 수정하세요.", "verdict": "맞게 거부", "ms": 976, "original_match": false}
+{"id": "C015", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 919, "original_match": false}
+{"id": "C016", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1096, "original_match": false}
+{"id": "C017", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1009, "original_match": false}
+{"id": "C024", "question": "발로란트 용도로 컴퓨터 견적 맞춰줘.", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 912, "original_match": false}
+{"id": "C036", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 945, "original_match": false}
+{"id": "C075", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "structural", "match": false, "reason": "1. 부품당 1행이 아니다: 최종 SELECT에 LIMIT 1을 사용해 전체 구성 대신 한 행만 반환하고 있어 각 부품이 별도 행으로 나타나지 않음. 각 부품을 별도 행으로 출력하도록 LIMIT 1을 제거하고 각 부품을 개별 행으로 반환하도록 수정하세요.", "verdict": "맞게 거부", "ms": 925, "original_match": false}

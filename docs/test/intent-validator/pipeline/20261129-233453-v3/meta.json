@@ -1,0 +1,65 @@
+{
+  "question_file": "docs\\test\\test 10\\test_10_questions.json",
+  "started_at": "2026-11-29T23:34:53",
+  "base_url": "http://localhost:8080",
+  "args": {
+    "question_file": "docs/test/test 10/test_10_questions.json",
+    "only": "B01,B02,B03,B04,B05,T20,T01,T14",
+    "repeat": 1,
+    "delay": 30.0,
+    "base_url": "http://localhost:8080",
+    "out": "docs/test/intent-validator/pipeline/20261129-233453-v3",
+    "report_only": null,
+    "skip_preflight": false,
+    "continue_on_rate_limit": false,
+    "drop_rate_limited": null,
+    "check_gold": false,
+    "user_id": 2,
+    "no_db_check": false,
+    "history_check": null,
+    "other_user_id": null,
+    "groq_keys": null,
+    "start_attempt": 1,
+    "wait_for_keys": false
+  },
+  "git": {
+    "branch": "main",
+    "commit": "645c2e9 Merge branch 'test/10-final'",
+    "dirty": [
+      " M nl2sql/src/prompts/intent_validator_prompt.py",
+      "?? docs/test/intent-validator/",
+      "?? \"docs/test/test 10/runs/\"",
+      "?? \"docs/\\352\\262\\260\\352\\263\\274\\353\\263\\264\\352\\263\\240\\354\\204\\234_\\354\\203\\230\\355\\224\\214(1).pdf\"",
+      "?? \"docs/\\352\\262\\260\\352\\263\\274\\353\\263\\264\\352\\263\\240\\354\\204\\234_\\354\\203\\230\\355\\224\\214(2).pdf\"",
+      "?? tools/intent_validator_eval.py"
+    ]
+  },
+  "backend": {
+    "health": {
+      "groups": [
+        "liveness",
+        "readiness"
+      ],
+      "status": "UP"
+    },
+    "image_created": "2026-11-29T13:38:48.941116227Z",
+    "confidence_threshold_env": "0.65",
+    "typesafe_key_present": true,
+    "criteria_location_env": null
+  },
+  "nl2sql": {
+    "running": "true",
+    "image_created": "2026-11-29T14:27:22.987212242Z",
+    "llm_model": null,
+    "llm_provider": "cerebras (gpt-oss-120b)",
+    "prompt_mode": "schema"
+  },
+  "file_hashes": {
+    "judge-criteria.yml": "8791ddedb6fe",
+    "schema-summary.txt": "54c62bc24bcd",
+    "schema_docs.json": "e03b1ea93199",
+    "few_shot_examples.json": "71ff26a60d5d",
+    "chroma.sqlite3": "b5c755295e6c"
+  },
+  "finished_at": "2026-11-29T23:38:53"
+}

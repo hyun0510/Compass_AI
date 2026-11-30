@@ -1,0 +1,14 @@
+{"id": "C043", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 955, "original_match": false}
+{"id": "C044", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1074, "original_match": false}
+{"id": "C045", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 981, "original_match": false}
+{"id": "C049", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1007, "original_match": false}
+{"id": "C051", "question": "60만원으로 최대한 좋은 게임용 컴퓨터", "expected_match": false, "kind": "budget_only", "match": false, "reason": "최종 SELECT 결과에 각 부품 행마다 category_name 컬럼이 포함되지 않아, ‘부품 하나 = 한 행’ 형태를 만족하지 못합니다. modules와 categories를 조인해 category_name을 출력하도록 수정해야 합니다.", "verdict": "예산만 어긋남-거부", "ms": 737, "original_match": false}
+{"id": "C052", "question": "60만원으로 최대한 좋은 게임용 컴퓨터", "expected_match": false, "kind": "budget_only", "match": false, "reason": "각 부품이 한 행으로 출력되지만 행에 category_name이 포함되지 않아 부품 종류를 알 수 없습니다. 최종 SELECT에 categories 테이블을 조인해 category_name 컬럼을 포함하도록 수정해야 합니다.", "verdict": "예산만 어긋남-거부", "ms": 866, "original_match": false}
+{"id": "C065", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1223, "original_match": false}
+{"id": "C066", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 853, "original_match": false}
+{"id": "C067", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 773, "original_match": false}
+{"id": "C069", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1003, "original_match": false}
+{"id": "C070", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 625, "original_match": false}
+{"id": "C071", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 983, "original_match": false}
+{"id": "C074", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 909, "original_match": false}
+{"id": "C076", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 958, "original_match": false}

@@ -1,0 +1,8 @@
+{"id": "C003", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 823, "original_match": false}
+{"id": "C012", "question": "60만원으로 최대한 좋은 게임용 컴퓨터", "expected_match": false, "kind": "structural", "match": false, "reason": "1. 부품당 1행이 아니다: 여러 부품을 한 행에 가로로 붙였으며 부품 종류를 알 수 있는 category_id/name이 없고, 각 부품이 개별 행으로 반환되지 않았습니다. CTE들을 UNION ALL 로 합쳐 각 부품을 별도 행으로 반환하도록 수정하세요.", "verdict": "맞게 거부", "ms": 791, "original_match": false}
+{"id": "C015", "question": "AM5 기반으로 150만원 견적 짜줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1044, "original_match": false}
+{"id": "C022", "question": "250만원 정도로 영상편집용 컴퓨터 맞춰줘", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 986, "original_match": false}
+{"id": "C035", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 944, "original_match": false}
+{"id": "C036", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 914, "original_match": false}
+{"id": "C051", "question": "60만원으로 최대한 좋은 게임용 컴퓨터", "expected_match": false, "kind": "budget_only", "match": true, "reason": "", "verdict": "예산만 어긋남-통과", "ms": 1091, "original_match": false}
+{"id": "C075", "question": "200만원~300만원 예산으로 컴퓨터 견적 맞춰줘.", "expected_match": false, "kind": "structural", "match": false, "reason": "최종 SELECT에 LIMIT 1이 있어 부품당 1행이 아니라 전체 부품 중 하나만 반환하고 있어 PC 견적 요구와 불일치합니다.", "verdict": "맞게 거부", "ms": 670, "original_match": false}
