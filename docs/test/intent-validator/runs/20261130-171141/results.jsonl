@@ -1,0 +1,2 @@
+{"id": "X001", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": false, "kind": "structural", "match": false, "reason": "6. CPU 브랜드 비교값이 스키마에 저장된 '인텔'이 아니라 'Intel'으로 잘못 지정되어 CPU 선택이 0행이 됩니다. m.brand = '인텔' 로 수정하세요.", "verdict": "맞게 거부", "ms": 1271, "original_match": false}
+{"id": "X002", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": false, "kind": "structural", "match": false, "reason": "6. 문자열 비교값이 스키마와 다릅니다. CPU 브랜드 조건이 m.brand = 'Intel' 로 되어 있어, 스키마에 저장된 '인텔'과 일치하지 않아 CPU 선택이 실패합니다.", "verdict": "맞게 거부", "ms": 1078, "original_match": false}

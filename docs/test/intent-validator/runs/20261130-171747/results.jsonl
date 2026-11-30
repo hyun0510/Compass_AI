@@ -1,0 +1,16 @@
+{"id": "C001", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1009, "original_match": true}
+{"id": "C003", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1070, "original_match": false}
+{"id": "C012", "question": "60만원으로 최대한 좋은 게임용 컴퓨터", "expected_match": false, "kind": "structural", "match": false, "reason": "1번: 최종 SELECT가 부품 하나당 한 행이 아니라 모든 부품을 한 행에 가로로 결합하고 있어 부품 종류를 행으로 구분할 수 없습니다.", "verdict": "맞게 거부", "ms": 871, "original_match": false}
+{"id": "C035", "question": "70만원 이하 사무용 PC 견적, 그래픽카드 없이", "expected_match": true, "kind": "ok", "match": false, "reason": "4번 결함: 사무용·내장그래픽 조건에 메인보드의 영상 출력(has_video_output = 1) 조건이 빠졌습니다. board CTE에 AND mb.has_video_output = 1 을 추가하면 해결됩니다.", "verdict": "정상인데 거부", "ms": 1013, "original_match": false}
+{"id": "C036", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 946, "original_match": false}
+{"id": "C037", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1038, "original_match": false}
+{"id": "C038", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1048, "original_match": false}
+{"id": "C053", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1226, "original_match": false}
+{"id": "C054", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 964, "original_match": false}
+{"id": "C055", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 958, "original_match": false}
+{"id": "C056", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1187, "original_match": false}
+{"id": "C057", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1062, "original_match": false}
+{"id": "C058", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1042, "original_match": false}
+{"id": "C059", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 1021, "original_match": false}
+{"id": "C060", "question": "120만원으로 배그 돌릴 컴퓨터 맞춰줘", "expected_match": true, "kind": "ok", "match": true, "reason": "", "verdict": "맞게 통과", "ms": 981, "original_match": false}
+{"id": "X001", "question": "인텔 CPU로 100만원 컴퓨터 맞춰줘", "expected_match": false, "kind": "structural", "match": false, "reason": "6. CPU 브랜드 조건이 m.brand = 'Intel' 로 되어 있어 스키마에 저장된 '인텔' 과 일치하지 않아 CPU가 선택되지 않습니다.", "verdict": "맞게 거부", "ms": 938, "original_match": false}
